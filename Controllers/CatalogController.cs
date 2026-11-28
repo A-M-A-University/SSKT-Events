@@ -56,10 +56,21 @@ public class CatalogController : Controller
         if (ev == null)
             return NotFound();
 
+        ev.UpdateStatus();
+        await _context.SaveChangesAsync();
+
+        if (ev.Status == EventStatus.Ongoing ||
+            ev.Status == EventStatus.Completed ||
+            ev.Status == EventStatus.Cancelled)
+        {
+            TempData["Error"] = "You can't book a service if the event is ongoing, completed, or cancelled.";
+            return RedirectToAction("Details", "Events", new { id = eventId });
+        }
+
         var packages = await _context.EventPackages
             .Include(p => p.PackageServices)
                 .ThenInclude(ps => ps.Service)
-            .Where(p => p.IsPublished)
+            .Where(p => p.IsPublished && !p.IsArchived)
             .ToListAsync();
 
         foreach (var package in packages)
@@ -92,8 +103,9 @@ public class CatalogController : Controller
             .Include(s => s.Supplier)
             .FirstOrDefaultAsync(s => s.Id == serviceId);
 
-        if (ev == null || service == null)
-            return NotFound();
+        if (ev == null || service == null) return NotFound();
+            ev.UpdateStatus();
+            await _context.SaveChangesAsync();
 
         var error = await CheckBookableAsync(ev, service);
 
@@ -110,8 +122,7 @@ public class CatalogController : Controller
         await _context.SaveChangesAsync();
 
         TempData.Remove("Error");
-        TempData["Success"] = service.Name +
-            " requested. Waiting for the supplier to accept.";
+        TempData["Success"] = service.Name + " requested. Waiting for the supplier's response.";
 
         return RedirectToAction("Details", "Events", new { id = eventId });
     }
@@ -126,12 +137,13 @@ public class CatalogController : Controller
             .Include(p => p.PackageServices)
                 .ThenInclude(ps => ps.Service)
                     .ThenInclude(s => s.Supplier)
-            .FirstOrDefaultAsync(p =>
-                p.Id == packageId &&
-                p.IsPublished);
+            .FirstOrDefaultAsync(p => p.Id == packageId &&
+                p.IsPublished &&
+                !p.IsArchived);
 
-        if (ev == null || package == null)
-            return NotFound();
+        if (ev == null || package == null) return NotFound();
+            ev.UpdateStatus();
+            await _context.SaveChangesAsync();
 
         // Services included in package
         var serviceIds = package.PackageServices
@@ -148,8 +160,7 @@ public class CatalogController : Controller
         // Checks if a service inside package is unavailable
         if (included.Count == 0 || included.Count != serviceIds.Count)
         {
-            TempData["Error"] =
-                "One or more services in this package are unavailable.";
+            TempData["Error"] = "Some services in this package are unavailable.";
 
             return RedirectToAction(nameof(Index), new { eventId });
         }
@@ -165,8 +176,7 @@ public class CatalogController : Controller
     // Make sure all package suppliers are accepted partners
     if (included.Any(s => !partnerIds.Contains(s!.SupplierId)))
     {
-        TempData["Error"] =
-            "One or more suppliers in this package are no longer accepted partners.";
+        TempData["Error"] = "Suppliers in this package are no longer accepted partners.";
 
         return RedirectToAction(nameof(Index), new { eventId });
     }
@@ -223,8 +233,7 @@ public class CatalogController : Controller
         await _context.SaveChangesAsync();
 
         TempData.Remove("Error");
-        TempData["Success"] = package.Name +
-            " requested. Waiting for the suppliers to accept.";
+        TempData["Success"] = package.Name + " requested. Waiting for the supplier's response.";
 
         return RedirectToAction("Details", "Events", new { id = eventId });
     }
@@ -234,14 +243,20 @@ public class CatalogController : Controller
         EventRecord ev,
         SupplierService service)
     {
+        if (ev.Status == EventStatus.Ongoing)
+            return "You can't book additional services because the event is ongoing.";
+
+        if (ev.Status == EventStatus.Completed)
+            return "You can't book additional services for a completed event.";
+
         if (ev.Status == EventStatus.Cancelled)
-            return "This event is cancelled.";
+            return "You can't book services for a cancelled event.";
 
         if (ev.EventDate.Date < DateTime.Today)
-            return "You cannot book services for past events.";
+            return "You can't book services for past events.";
 
         if (!service.IsActive)
-            return service.Name + " is currently unavailable.";
+            return service.Name + " is unavailable.";
 
         if (service.Supplier == null)
             return "The supplier for " + service.Name +
@@ -253,8 +268,7 @@ public class CatalogController : Controller
             b.Status == BookingStatus.Accepted));
 
         if (alreadyBooked)
-            return service.Name +
-                " is already booked for this event.";
+            return service.Name + " is already booked for this event.";
 
         // Check overlapping accepted bookings
         DateTime bookingDate = ev.EventDate.Date;
@@ -274,7 +288,7 @@ public class CatalogController : Controller
             })
             .ToListAsync();
 
-        // Check overlapping times in C#
+        // Check overlapping times
         bool supplierTaken = existingBookings.Any(b =>
             ev.StartTime < b.EndTime &&
             ev.EndTime > b.StartTime);

@@ -9,74 +9,94 @@
 }
 
 <div class="container py-4">
-<h1>My Packages</h1>
+    <h1>My Packages</h1>
 
-<p>
-    <a asp-action="CreatePackage">
-        Create Package
-    </a>
-</p>
+    <p>
+        <a asp-action="CreatePackage">
+            Create Package
+        </a>
+    </p>
 
-<p>Logged in as: <strong>@organizer.Name</strong></p>
+    <p>Logged in as: <strong>@organizer.Name</strong></p>
 
-<hr />
+    <hr />
 
-@if (!Model.Any())
-{
-    <p>You have no packages yet.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Package</th>
-                <th>Description</th>
-                <th>Included Services</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var p in Model)
-            {
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <p>You have no packages yet.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
                 <tr>
-                    <td>@p.Name</td>
-                    <td>@p.Description</td>
-                    <td>
-                        @string.Join(", ", services
-                            .Where(s => p.ServiceIds.Contains(s.Id))
-                            .Select(s => s.Name))
-                    </td>
-                    <td>₱@p.Price.ToString("N2")</td>
-                    <td>
-                        @if (p.IsPublished)
-                        {
-                            <span>Published</span>
-                        }
-                        else
-                        {
-                            <span>Draft</span>
-                        }
-                    </td>
-                    <td>
-                        <form asp-action="TogglePublish" method="post">
-                            <input type="hidden" name="packageId" value="@p.Id" />
-
-                            <button type="submit">
-                                @(p.IsPublished ? "Unpublish" : "Publish")
-                            </button>
-                        </form>
-                    </td>
+                    <th>Package</th>
+                    <th>Description</th>
+                    <th>Included Services</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Action</th>
                 </tr>
-            }
-        </tbody>
-    </table>
-}
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Name</td>
+                        <td>@p.Description</td>
+                        <td>
+                            @string.Join(", ", services
+                                .Where(s => p.ServiceIds.Contains(s.Id))
+                                .Select(s => s.Name))
+                        </td>
+                        <td>₱@p.Price.ToString("N2")</td>
+                        <td>
+                            @if (p.IsPublished)
+                            {
+                                <span>Published</span>
+                            }
+                            else
+                            {
+                                <span>Draft</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="TogglePublish" method="post">
+                                <input type="hidden" name="packageId" value="@p.Id" />
+                                <button type="submit">
+                                    @(p.IsPublished ? "Unpublish" : "Publish")
+                                </button>
+                            </form>
 
-<hr />
+                            <form asp-action="DeletePackage" method="post"
+                                  onsubmit="return confirm('Archive this package? It will no longer be available for new bookings, but existing event history will be preserved.');">
+                                <input type="hidden" name="packageId" value="@p.Id" />
+                                <button type="submit">
+                                    Archive
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 
-<a asp-action="Index">Back</a>
+    <hr />
 
+    <a asp-action="Index">Back</a>
 </div>

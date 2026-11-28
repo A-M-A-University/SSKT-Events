@@ -31,6 +31,9 @@ public class EventPackage
     [Display(Name = "Publish Package")]
     public bool IsPublished { get; set; }
 
+    [Display(Name = "Archive Package")]
+    public bool IsArchived { get; set; } = false;
+
     [NotMapped]
     public List<int> ServiceIds { get; set; } = new();
 

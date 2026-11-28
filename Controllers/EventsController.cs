@@ -50,12 +50,11 @@ public class EventsController : Controller
         return await _context.Events
             .Include(e => e.Payments)
             .Include(e => e.Bookings)
-            .FirstOrDefaultAsync(e =>
-                e.Id == id &&
-                e.CustomerId == customerId);
+                .ThenInclude(b => b.Package)
+            .FirstOrDefaultAsync(e => e.Id == id && e.CustomerId == customerId);
     }
 
-    // INDEX
+    // Index
     public async Task<IActionResult> Index()
     {
         var customerId = await GetCurrentCustomerIdAsync();
@@ -77,13 +76,13 @@ public class EventsController : Controller
         return View(customerEvents);
     }
 
-    // CREATE EVENT
+    // Create event
     [HttpGet]
     public IActionResult Create()
     {
         return View();
     }
-
+    
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
@@ -98,6 +97,35 @@ public class EventsController : Controller
         if (customerId == null)
             return Forbid();
 
+        // Check for overlapping events belonging to the same client
+        DateTime eventDate = newEvent.EventDate.Date;
+        DateTime nextDate = eventDate.AddDays(1);
+
+        var existingEvents = await _context.Events
+            .Where(e =>
+                e.CustomerId == customerId.Value &&
+                e.EventDate >= eventDate &&
+                e.EventDate < nextDate &&
+                e.Status != EventStatus.Cancelled)
+            .Select(e => new
+            {
+                e.StartTime,
+                e.EndTime
+            })
+            .ToListAsync();
+
+        // Check overlapping times
+        bool hasConflict = existingEvents.Any(e =>
+            newEvent.StartTime < e.EndTime &&
+            newEvent.EndTime > e.StartTime);
+
+        if (hasConflict)
+        {
+            ModelState.AddModelError("", "You already have an event scheduled during this time.");
+
+            return View(newEvent);
+        }
+
         newEvent.CustomerId = customerId.Value;
         newEvent.Status = EventStatus.Draft;
         newEvent.CreatedAt = DateTime.Now;
@@ -108,7 +136,8 @@ public class EventsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // EVENT DETAILS
+
+    // Event details
     public async Task<IActionResult> Details(int id)
     {
         var eventRecord = await GetCustomerEventAsync(id);
@@ -122,7 +151,7 @@ public class EventsController : Controller
         return View(eventRecord);
     }
 
-    // EDIT EVENT
+    // Edit event
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -130,6 +159,16 @@ public class EventsController : Controller
 
         if (eventRecord == null)
             return NotFound();
+
+        eventRecord.UpdateStatus();
+        await _context.SaveChangesAsync();
+
+        if (eventRecord.Status == EventStatus.Completed ||
+            eventRecord.Status == EventStatus.Cancelled)
+        {
+            TempData["Error"] = "Can't edit completed/cancelled events.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         return View(eventRecord);
     }
@@ -140,13 +179,23 @@ public class EventsController : Controller
         [Bind("Id,Name,Type,EventDate,StartTime,EndTime,Location,TotalBudget,ExpectedGuests,Description,SpecialRequirements")]
         EventRecord updated)
     {
-        if (!ModelState.IsValid)
-            return View(updated);
-
         var eventRecord = await GetCustomerEventAsync(updated.Id);
 
         if (eventRecord == null)
             return NotFound();
+
+        eventRecord.UpdateStatus();
+        await _context.SaveChangesAsync();
+
+        if (eventRecord.Status == EventStatus.Completed ||
+            eventRecord.Status == EventStatus.Cancelled)
+        {
+            TempData["Error"] = "Can't edit completed/cancelled events.";
+            return RedirectToAction(nameof(Details), new { id = updated.Id });
+        }
+
+        if (!ModelState.IsValid)
+            return View(updated);
 
         eventRecord.Name = updated.Name;
         eventRecord.Type = updated.Type;
@@ -160,12 +209,10 @@ public class EventsController : Controller
         eventRecord.SpecialRequirements = updated.SpecialRequirements;
 
         await _context.SaveChangesAsync();
-
-        return RedirectToAction(nameof(Details),
-            new { id = eventRecord.Id });
+        return RedirectToAction(nameof(Details), new { id = eventRecord.Id });
     }
 
-    // CANCEL EVENT
+    // Cancel event
     [HttpGet]
     public async Task<IActionResult> Cancel(int id)
     {
@@ -173,6 +220,15 @@ public class EventsController : Controller
 
         if (eventRecord == null)
             return NotFound();
+
+        eventRecord.UpdateStatus();
+        await _context.SaveChangesAsync();
+
+        if (eventRecord.Status == EventStatus.Completed)
+        {
+            TempData["Error"] = "Can't cancel completed events.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         if (eventRecord.Status == EventStatus.Cancelled)
             return RedirectToAction(nameof(Details), new { id });
@@ -189,17 +245,76 @@ public class EventsController : Controller
         if (eventRecord == null)
             return NotFound();
 
+        eventRecord.UpdateStatus();
+        await _context.SaveChangesAsync();
+
+        if (eventRecord.Status == EventStatus.Completed)
+        {
+            TempData["Error"] = "Can't cancel completed events.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
         if (eventRecord.Status != EventStatus.Cancelled)
         {
             eventRecord.Cancel(reason ?? "");
             await _context.SaveChangesAsync();
         }
 
-        return RedirectToAction(nameof(Details),
-            new { id = eventRecord.Id });
+        return RedirectToAction(nameof(Details), new { id = eventRecord.Id });
     }
 
-    // PAY WITH PAYMONGO (GET)
+    // Cancel individual supplier booking
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CancelBooking(int bookingId)
+    {
+        var customerId = await GetCurrentCustomerIdAsync();
+
+        if (customerId == null)
+            return Forbid();
+
+        var booking = await _context.SupplierBookings
+            .Include(b => b.Event)
+            .FirstOrDefaultAsync(b =>
+                b.Id == bookingId &&
+                b.Event!.CustomerId == customerId);
+
+        if (booking == null)
+            return NotFound();
+
+        var eventRecord = booking.Event;
+
+        if (eventRecord == null)
+            return NotFound();
+
+        eventRecord.UpdateStatus();
+
+        if (eventRecord.Status == EventStatus.Ongoing ||
+            eventRecord.Status == EventStatus.Completed ||
+            eventRecord.Status == EventStatus.Cancelled)
+        {
+            TempData["Error"] = "Can't cancel services once an event is ongoing/completed.";
+            return RedirectToAction(nameof(Details), new { id = eventRecord.Id });
+        }
+
+        if (booking.Status != BookingStatus.Pending &&
+            booking.Status != BookingStatus.Accepted)
+        {
+            TempData["Error"] = "This booking can no longer be cancelled.";
+            return RedirectToAction(nameof(Details), new { id = eventRecord.Id });
+        }
+
+        booking.Status = BookingStatus.Cancelled;
+
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Booking has been cancelled.";
+
+        return RedirectToAction(nameof(Details), new { id = eventRecord.Id });
+    }
+
+    // Paymongo payment (wag na galawin)
+    // No need to remove temp data for less complications
     [HttpGet]
     public async Task<IActionResult> AddPayment(int id)
     {
@@ -229,7 +344,8 @@ public class EventsController : Controller
         return View(eventRecord);
     }
 
-    // INITIATE PAYMONGO CHECKOUT SESSION (POST)
+    // Paymongo payment
+    // No need to remove temp data for less complications
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddPayment(
@@ -307,12 +423,12 @@ public class EventsController : Controller
             payment.PayMongoCheckoutSessionId = session.CheckoutSessionId;
             await _context.SaveChangesAsync();
 
-            // Redirect user directly to PayMongo's Hosted Checkout page
+            // Redirect user to PayMongo's checkout page
             return Redirect(session.CheckoutUrl);
         }
         catch (Exception ex)
         {
-            // Clean up pending record if PayMongo session creation fails
+            // Clean up pending record if PayMongo session fails
             _context.EventPayments.Remove(payment);
             await _context.SaveChangesAsync();
 
@@ -321,7 +437,7 @@ public class EventsController : Controller
         }
     }
 
-    // PAYMONGO SUCCESS CALLBACK
+    // Payment successful
     [HttpGet]
     public async Task<IActionResult> PaymentSuccess(int paymentId)
     {
@@ -356,7 +472,7 @@ public class EventsController : Controller
         return RedirectToAction(nameof(Details), new { id = payment.EventId });
     }
 
-    // PAYMONGO CANCEL CALLBACK
+    // Paymongo cancelled/unsuccessful
     [HttpGet]
     public async Task<IActionResult> PaymentCancel(int paymentId)
     {
@@ -383,6 +499,7 @@ public class EventsController : Controller
         return RedirectToAction(nameof(Details), new { id = eventId });
     }
 
+    // Mock checkout
     [HttpGet]
     public async Task<IActionResult> MockCheckout(int paymentId, string sessionId)
     {

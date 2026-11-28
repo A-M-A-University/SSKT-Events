@@ -113,9 +113,15 @@ public class EventRecord
         if (end <= start)
             end = end.AddDays(1);
 
-        if (DateTime.Now >= end)
+        TimeZoneInfo philippineTime =
+        TimeZoneInfo.FindSystemTimeZoneById("Asia/Manila");
+
+        DateTime philippinesNow =
+            TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, philippineTime);
+
+        if (philippinesNow >= end)
             Status = EventStatus.Completed;
-        else if (DateTime.Now >= start)
+        else if (philippinesNow >= start)
             Status = EventStatus.Ongoing;
         else
             Status = EventStatus.Upcoming;

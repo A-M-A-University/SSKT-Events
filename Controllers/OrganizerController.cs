@@ -33,8 +33,6 @@ public class OrganizerController : Controller
             .FirstOrDefaultAsync(o => o.UserId == userId);
     }
 
-    
-
     // Dashboard
     public async Task<IActionResult> Index()
     {
@@ -110,7 +108,7 @@ public class OrganizerController : Controller
         return View(suppliers);
     }
 
-    // Request to partner
+    // Request partnership
     [HttpPost]
     public async Task<IActionResult> ConnectSupplier(int supplierId)
     {
@@ -184,7 +182,7 @@ ViewBag.Services = await _context.SupplierServices
     .ToListAsync();
         var myPackages = await _context.EventPackages
             .Include(p => p.PackageServices)
-            .Where(p => p.OrganizerId == organizer.Id)
+            .Where(p => p.OrganizerId == organizer.Id && !p.IsArchived)
             .ToListAsync();
 
         foreach (var package in myPackages)
@@ -207,9 +205,9 @@ ViewBag.Services = await _context.SupplierServices
             return NotFound();
 
         var package = await _context.EventPackages
-            .FirstOrDefaultAsync(p =>
-                p.Id == packageId &&
-                p.OrganizerId == organizer.Id);
+            .FirstOrDefaultAsync(p => p.Id == packageId &&
+                p.OrganizerId == organizer.Id &&
+                !p.IsArchived);
 
         if (package == null)
             return NotFound();
@@ -221,7 +219,44 @@ ViewBag.Services = await _context.SupplierServices
         return RedirectToAction(nameof(Packages));
     }
 
-    // CREATE PACKAGE - GET
+    // Archive package (soft deletion lng since it's a bit complicated for us to delete data tied to many things)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePackage(int packageId)
+    {
+        var organizer = await GetCurrentOrganizerAsync();
+        if (organizer == null) return NotFound();
+
+        var package = await _context.EventPackages
+            .FirstOrDefaultAsync(p => p.Id == packageId &&
+                                    p.OrganizerId == organizer.Id &&
+                                    !p.IsArchived);
+
+        if (package == null) return NotFound();
+
+        var hasActiveEvents = await _context.SupplierBookings
+            .AnyAsync(b => b.PackageId == packageId &&
+                        b.Event != null &&
+                        b.Event.Status != EventStatus.Completed &&
+                        b.Event.Status != EventStatus.Cancelled);
+
+        if (hasActiveEvents)
+        {
+            TempData["Error"] = "This package cannot be deleted because it is still booked.";
+            return RedirectToAction(nameof(Packages));
+        }
+
+        package.IsArchived = true;
+        package.IsPublished = false;
+
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Package deleted successfully.";
+
+        return RedirectToAction(nameof(Packages));
+    }
+
+    // Create package
     [HttpGet]
     public async Task<IActionResult> CreatePackage()
     {
@@ -274,8 +309,7 @@ ViewBag.Services = await _context.SupplierServices
 
         if (selectedIds.Count == 0)
         {
-            TempData["Error"] =
-                "Pick at least one service for the package.";
+            TempData["Error"] = "Pick at least one service for the package.";
 
             return RedirectToAction(nameof(CreatePackage));
         }
@@ -298,8 +332,7 @@ ViewBag.Services = await _context.SupplierServices
 
         if (selectedServices.Count != selectedIds.Count)
         {
-            TempData["Error"] =
-                "One or more selected services are invalid or unavailable.";
+            TempData["Error"] = "One or more selected services are invalid or unavailable.";
 
             return RedirectToAction(nameof(CreatePackage));
         }

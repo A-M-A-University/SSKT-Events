@@ -1,10 +1,10 @@
 @model SSKT_Events.Models.EventRecord
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "View Event Details";
 }
 
-<h1>Details</h1>
+<h1>Event Details</h1>
 
 <h4>Event Record</h4>
 <hr />
@@ -52,7 +52,23 @@
         <dd class="col-sm-9">@Model.SpecialRequirements</dd>
 
         <dt class="col-sm-3">Status</dt>
-        <dd class="col-sm-9">@Model.Status</dd>
+        <dd class="col-sm-9">
+            @if (Model.Status == SSKT_Events.Models.EventStatus.Completed)
+            {
+                if (Model.OutstandingBalance > 0)
+                {
+                    <span class="text-warning">Completed - Balance Due</span>
+                }
+                else
+                {
+                    <span class="text-success">Completed</span>
+                }
+            }
+            else
+            {
+                @Model.Status
+            }
+        </dd>
     </dl>
 
     <h5>Budget Summary</h5>
@@ -74,7 +90,7 @@
 
     @if (Model.IsOverBudget)
     {
-        <p class="text-danger">Warning: Event budget exceeded!</p>
+        <p class="text-danger">Warning! Event budget exceeded!</p>
     }
 
     <h5>Supplier Bookings</h5>
@@ -94,17 +110,45 @@
                     <th>Time</th>
                     <th>Price</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var b in Model.Bookings)
                 {
                     <tr>
-                        <td>@b.ServiceName @(b.IsFromPackage ? "(package)" : "")</td>
+                        <td>
+                            @b.ServiceName
+                            @if (b.Package != null)
+                            {
+                                <small class="text-muted">Package: @b.Package.Name</small>
+                            }
+                        </td>
                         <td>@b.BookingDate.ToString("MMM dd, yyyy")</td>
                         <td>@b.StartTime.ToString(@"hh\:mm") - @b.EndTime.ToString(@"hh\:mm")</td>
                         <td>₱@b.Price.ToString("N2")</td>
                         <td>@b.Status</td>
+                        <td>
+                            @if ((b.Status == SSKT_Events.Models.BookingStatus.Pending ||
+                                  b.Status == SSKT_Events.Models.BookingStatus.Accepted) &&
+                                 Model.Status != SSKT_Events.Models.EventStatus.Ongoing &&
+                                 Model.Status != SSKT_Events.Models.EventStatus.Completed &&
+                                 Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
+                            {
+                                <form asp-action="CancelBooking" method="post">
+                                    <input type="hidden" name="bookingId" value="@b.Id" />
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Do you want to cancel this booking?');">
+                                        Cancel
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -122,17 +166,32 @@
         <dd class="col-sm-9">₱@Model.OutstandingBalance.ToString("N2")</dd>
     </dl>
 
+    @if (Model.Status == SSKT_Events.Models.EventStatus.Completed)
+    {
+        if (Model.OutstandingBalance > 0)
+        {
+            <p class="text-warning">
+                This event is completed, but you still have an outstanding balance.
+                Please pay the remaining balance below.
+            </p>
+        }
+        else
+        {
+            <p class="text-success">Payments are settled.</p>
+        }
+    }
+
     @if (Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
     {
         @if (Model.HasConfirmedBookings && Model.OutstandingBalance > 0)
         {
             <a asp-action="AddPayment" asp-route-id="@Model.Id" class="btn btn-primary mb-3">
-                Pay via PayMongo
+                Pay with PayMongo
             </a>
         }
         else if (!Model.HasConfirmedBookings)
         {
-            <p>Payments open once a supplier accepts a booking.</p>
+            <p>Payments can only be made once a supplier has accepted a booking request.</p>
         }
     }
 
@@ -162,22 +221,24 @@
             </tbody>
         </table>
     }
+
     <a asp-action="Index">Back to Events</a>
 
-    @if (Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
+    @if (Model.Status != SSKT_Events.Models.EventStatus.Completed &&
+         Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
     {
-        <span> | </span>
+        <text> | </text>
         <a asp-action="Edit" asp-route-id="@Model.Id">Edit Event</a>
 
-        <span> | </span>
+        <text> | </text>
         <a asp-action="Cancel" asp-route-id="@Model.Id">Cancel Event</a>
 
-        <span> | </span>
+        <text> | </text>
         <a asp-controller="Catalog"
            asp-action="Index"
            asp-route-eventId="@Model.Id">Browse & Book</a>
     }
-    else
+    else if (Model.Status == SSKT_Events.Models.EventStatus.Cancelled)
     {
         <p class="text-danger">
             Cancelled on @Model.CancelledAt?.ToString("MMM dd, yyyy")

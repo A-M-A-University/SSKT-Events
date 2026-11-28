@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +34,7 @@ public class SupplierController : Controller
             .FirstOrDefaultAsync(s => s.UserId == userId);
     }
 
-    // View partnership reqs
+    // View partnership requests
     public async Task<IActionResult> Partnerships()
     {
         var supplier = await GetCurrentSupplierAsync();
@@ -135,7 +136,7 @@ public class SupplierController : Controller
         return View(bookings);
     }
 
-    // Accept Bookings
+    // Accept booking
     [HttpPost]
     public async Task<IActionResult> Accept(int bookingId)
     {
@@ -156,7 +157,7 @@ public class SupplierController : Controller
         if (booking.Status != BookingStatus.Pending)
             return RedirectToAction(nameof(Index));
 
-        // Can't accept bookings for canceled or non existing events
+        // Cannot accept bookings for cancelled or non-existing events
         if (booking.Event == null ||
             booking.Event.Status == EventStatus.Cancelled)
         {
@@ -164,14 +165,14 @@ public class SupplierController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        
-        // Check overlapping dates
+        // Check overlapping dates for the same service only
         DateTime bookingDate = booking.BookingDate.Date;
         DateTime nextDate = bookingDate.AddDays(1);
 
         var existingBookings = await _context.SupplierBookings
             .Where(b =>
                 b.SupplierId == supplier.Id &&
+                b.ServiceId == booking.ServiceId &&
                 b.EventId != booking.EventId &&
                 b.Id != booking.Id &&
                 b.BookingDate >= bookingDate &&
@@ -184,16 +185,15 @@ public class SupplierController : Controller
             })
             .ToListAsync();
 
-        // Check overlapping times in C#
+        // Check overlapping times
         bool hasConflict = existingBookings.Any(b =>
             booking.StartTime < b.EndTime &&
             booking.EndTime > b.StartTime);
 
-
         if (hasConflict)
         {
             TempData["Error"] =
-                "You already have an accepted booking that overlaps with this time slot.";
+                "You already have an accepted booking for this service that overlaps with this time slot.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -207,7 +207,6 @@ public class SupplierController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    
     // Reject booking
     [HttpPost]
     public async Task<IActionResult> Decline(int bookingId)
@@ -350,8 +349,9 @@ public class SupplierController : Controller
         return RedirectToAction(nameof(Services));
     }
 
-    // Remove service
+    // Delete service
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteService(int id)
     {
         var supplier = await GetCurrentSupplierAsync();
@@ -368,9 +368,19 @@ public class SupplierController : Controller
         if (service == null)
             return NotFound();
 
+        // Remove service from all packages
+        var packageServices = await _context.PackageServices
+            .Where(ps => ps.ServiceId == service.Id)
+            .ToListAsync();
+
+        _context.PackageServices.RemoveRange(packageServices);
+
+        // Keep service record to preserve existing bookings
         service.IsActive = false;
 
         await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Service deleted successfully.";
 
         return RedirectToAction(nameof(Services));
     }

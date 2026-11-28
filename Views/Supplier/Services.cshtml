@@ -1,3 +1,4 @@
+
 @using SSKT_Events.Models
 @model List<SupplierService>
 
@@ -7,11 +8,23 @@
 }
 
 <h2>My Services</h2>
-<a asp-action="Index" asp-route-supplierId="@supplier?.Id" class="btn btn-outline-secondary mb-3">Back to Bookings</a>
+
+<a asp-action="Index"
+   asp-route-supplierId="@supplier?.Id"
+   class="btn btn-outline-secondary mb-3">
+    Back to Bookings
+</a>
 
 @if (supplier != null)
 {
     <h4>@supplier.Name</h4>
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
 }
 
 <a asp-action="AddService"
@@ -52,10 +65,14 @@ else
 
                         <form asp-action="DeleteService"
                               method="post"
-                              class="d-inline">
+                              class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to delete this service? It will also be removed from all packages.');">
+
                             @Html.AntiForgeryToken()
+
                             <input type="hidden" name="id" value="@service.Id" />
                             <input type="hidden" name="supplierId" value="@supplier?.Id" />
+
                             <button type="submit" class="btn btn-danger btn-sm">
                                 Delete
                             </button>

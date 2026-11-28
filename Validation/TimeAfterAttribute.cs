@@ -28,10 +28,15 @@ namespace SSKT_Events.Validation
             TimeSpan startTime = (TimeSpan)property.GetValue(validationContext.ObjectInstance)!;
             TimeSpan endTime = (TimeSpan)value;
 
-            if (endTime > startTime)
+            if (endTime > startTime &&
+                endTime - startTime >= TimeSpan.FromMinutes(30))
+            {
                 return ValidationResult.Success;
+            }
 
-            return new ValidationResult(ErrorMessage);
+            return new ValidationResult(
+               "Event duration must be at least 30 minutes.");
+               
         }
     }
 }

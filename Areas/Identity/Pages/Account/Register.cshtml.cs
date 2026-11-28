@@ -210,12 +210,23 @@ namespace SSKT_Events.Areas.Identity.Pages.Account
 
             await _signInManager.SignInAsync(user, isPersistent: false);
 
-            if (Input.Role == "Organizer")
+            if (Input.Role == "Client")
             {
-                return LocalRedirect("~/Organizer");
+		return LocalRedirect("~/CustomerDashboard");
             }
 
-            return LocalRedirect(returnUrl);
-        }
-    }
+	    if (Input.Role == "Organizer")
+            {
+                 return LocalRedirect("~/Organizer");
+            }
+
+	    if (Input.Role == "Supplier")
+            {
+                 return LocalRedirect("~/Supplier");
+            }
+
+            return LocalRedirect("~/");
+          }
+     }
 }
+      

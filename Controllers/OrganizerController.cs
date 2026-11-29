@@ -65,13 +65,10 @@ public class OrganizerController : Controller
                 partnerIds.Contains(s.SupplierId));
 
         ViewBag.TotalEvents = await _context.SupplierBookings
-            .Where(b =>
-                b.PackageId.HasValue &&
-                packageIds.Contains(b.PackageId.Value) &&
-                partnerIds.Contains(b.SupplierId))
-            .Select(b => b.EventId)
-            .Distinct()
-            .CountAsync();
+             .Where(b => partnerIds.Contains(b.SupplierId))
+             .Select(b => b.EventId)
+             .Distinct()
+             .CountAsync();
 
         // Partner suppliers
         ViewBag.Suppliers = await _context.Suppliers

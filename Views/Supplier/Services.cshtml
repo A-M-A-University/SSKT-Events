@@ -1,3 +1,4 @@
+
 @using SSKT_Events.Models
 @model List<SupplierService>
 
@@ -6,7 +7,64 @@
     var supplier = ViewBag.Supplier as Supplier;
 }
 
-<div class="container py-4">
+<style>
+    .services-page {
+        color: #59404B;
+    }
+
+    .services-page h2,
+    .services-page h5 {
+        color: #B86B83;
+    }
+
+    .services-page .supplier-card,
+    .services-page .service-list-card {
+        border: 1px solid #E8B8C8;
+        border-radius: 10px;
+    }
+
+    .services-page .btn-rose {
+        background-color: #D1889F;
+        border-color: #D1889F;
+        color: white;
+    }
+
+    .services-page .btn-rose:hover {
+        background-color: #B86B83;
+        border-color: #B86B83;
+        color: white;
+    }
+
+    .services-page .btn-outline-rose {
+        color: #B86B83;
+        border-color: #D1889F;
+    }
+
+    .services-page .btn-outline-rose:hover {
+        background-color: #D1889F;
+        color: white;
+    }
+
+    .services-page .service-header {
+        background-color: #F3DCE4;
+        color: #8F4962;
+    }
+
+    .services-page .form-control:focus {
+        border-color: #D1889F;
+        box-shadow: 0 0 0 0.2rem rgba(209, 136, 159, 0.2);
+    }
+
+    .services-page .table tbody tr:hover {
+        background-color: #FFF8FA;
+    }
+
+    .services-page .empty-services {
+        background-color: #FFF8FA;
+    }
+</style>
+
+<div class="container py-4 services-page">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
@@ -18,22 +76,20 @@
 
         <div class="d-flex gap-2">
             <a asp-action="Index"
-               class="btn btn-outline-secondary">
+               class="btn btn-outline-rose">
                 Back
             </a>
 
             <a asp-action="AddService"
-               class="btn text-white"
-               style="background-color: #D97896;">
+               class="btn btn-rose">
                 Add a Service
             </a>
         </div>
     </div>
 
-    <!-- Supplier info -->
     @if (supplier != null)
     {
-        <div class="card border-0 shadow-sm mb-4">
+        <div class="card supplier-card shadow-sm mb-4">
             <div class="card-body">
                 <h5 class="fw-semibold mb-1">@supplier.Name</h5>
                 <p class="text-muted mb-0">Your service listings</p>
@@ -51,7 +107,6 @@
         </div>
     }
 
-    <!-- Search bar -->
     <div class="mb-3">
         <input type="text"
                id="searchBox"
@@ -59,12 +114,11 @@
                placeholder="Search services..." />
     </div>
 
-    <!-- Services table -->
-    <div class="card border-0 shadow-sm">
+    <div class="card service-list-card shadow-sm">
 
-        <div class="card-header bg-white py-3">
+        <div class="card-header service-header py-3">
             <h5 class="fw-bold mb-0">Service List</h5>
-            <small class="text-muted">
+            <small>
                 View and manage your available services.
             </small>
         </div>
@@ -73,7 +127,7 @@
 
             @if (Model == null || !Model.Any())
             {
-                <div class="text-center py-5">
+                <div class="text-center py-5 empty-services">
                     <h6 class="fw-semibold mb-2">No services available</h6>
                     <p class="text-muted mb-0">
                         Add a service.
@@ -85,7 +139,7 @@
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
 
-                        <thead style="background-color: #FCEEF2;">
+                        <thead class="service-header">
                             <tr>
                                 <th class="ps-4">Service Name</th>
                                 <th>Description</th>
@@ -115,7 +169,7 @@
 
                                             <a asp-action="EditService"
                                                asp-route-id="@service.Id"
-                                               class="btn btn-sm btn-outline-secondary">
+                                               class="btn btn-sm btn-outline-rose">
                                                 Edit
                                             </a>
 

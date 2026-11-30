@@ -10,6 +10,68 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SSKT_Events.styles.css" asp-append-version="true" />
+
+    <style>
+        /* Supplier rose pink theme only */
+        .supplier-navbar {
+            background-color: #D1889F !important;
+        }
+
+        .supplier-navbar .navbar-brand,
+        .supplier-navbar .nav-link {
+            color: white !important;
+        }
+
+        .supplier-navbar .nav-link:hover {
+            color: #F3DCE4 !important;
+        }
+
+        .supplier-sidebar {
+            background-color: #F3DCE4;
+            border-right: 1px solid #E8B8C8;
+            min-height: 100%;
+        }
+
+        .supplier-sidebar .sskt-sidebar-heading h6 {
+            color: #B86B83;
+            font-weight: 700;
+        }
+
+        .supplier-sidebar .sskt-sidebar-nav .nav-link {
+            color: #59404B;
+            padding: 12px 15px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .supplier-sidebar .sskt-sidebar-nav .nav-link:hover {
+            background-color: #E6B2C1;
+            color: #8F4962;
+        }
+
+        .supplier-sidebar .sskt-sidebar-nav .nav-link.active {
+            background-color: #D1889F;
+            color: white;
+            font-weight: 600;
+        }
+
+        .supplier-main {
+            background-color: #FFF8FA;
+        }
+
+        .supplier-footer {
+            background-color: #D1889F !important;
+        }
+
+        .supplier-footer a {
+            color: white;
+        }
+
+        .supplier-footer a:hover {
+            color: #F3DCE4;
+        }
+    </style>
 </head>
 
 <body class="sskt-layout">
@@ -26,8 +88,8 @@
     }
 
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark border-bottom sskt-navbar"
-             style="background-color: #D97896;">
+        <nav class="navbar navbar-expand-lg navbar-dark border-bottom sskt-navbar @(isSupplierArea ? "supplier-navbar" : "")"
+             style="background-color: @(isSupplierArea ? "#D1889F" : "#D97896");">
             <div class="container-fluid px-4">
 
                 <a class="navbar-brand sskt-brand"
@@ -78,7 +140,7 @@
         <div class="container-fluid flex-grow-1">
             <div class="row min-vh-100">
 
-                <aside class="col-md-3 col-lg-2 sskt-sidebar">
+                <aside class="col-md-3 col-lg-2 sskt-sidebar @(isSupplierArea ? "supplier-sidebar" : "")">
 
                     <div class="sskt-sidebar-heading mt-4 mb-4">
                         <h6>Dashboard Menu</h6>
@@ -104,19 +166,19 @@
                         {
                             <a asp-controller="Supplier"
                                asp-action="Index"
-                               class="nav-link">
+                               class="nav-link @(currentAction == "Index" ? "active" : "")">
                                 <span>Dashboard</span>
                             </a>
 
                             <a asp-controller="Supplier"
                                asp-action="Services"
-                               class="nav-link">
+                               class="nav-link @(currentAction == "Services" || currentAction == "AddService" || currentAction == "EditService" ? "active" : "")">
                                 <span>My Services</span>
                             </a>
 
                             <a asp-controller="Supplier"
                                asp-action="Partnerships"
-                               class="nav-link">
+                               class="nav-link @(currentAction == "Partnerships" ? "active" : "")">
                                 <span>Partnership Requests</span>
                             </a>
                         }
@@ -150,7 +212,7 @@
                     </nav>
                 </aside>
 
-                <main class="col-md-9 col-lg-10 sskt-main">
+                <main class="col-md-9 col-lg-10 sskt-main @(isSupplierArea ? "supplier-main" : "")">
                     @RenderBody()
                 </main>
 
@@ -166,8 +228,8 @@
         </div>
     }
 
-    <footer class="sskt-footer text-white"
-            style="background-color: #D97896;">
+    <footer class="sskt-footer text-white @(isSupplierArea ? "supplier-footer" : "")"
+            style="background-color: @(isSupplierArea ? "#D1889F" : "#D97896");">
         <div class="container-fluid px-4">
             <span>&copy; 2026 SSKT Events</span>
 

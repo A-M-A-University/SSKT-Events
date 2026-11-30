@@ -1,137 +1,292 @@
-
 @using SSKT_Events.Models
 @model List<SupplierBooking>
 
 @{
     ViewData["Title"] = "Supplier Dashboard";
     var supplier = ViewBag.Supplier as Supplier;
+
+    var upcomingBookings = Model?
+        .Where(b => b.BookingDate.Date >= DateTime.Today &&
+                    b.Status != BookingStatus.Rejected)
+        .OrderBy(b => b.BookingDate)
+        .ToList() ?? new List<SupplierBooking>();
+
+    var historyBookings = Model?
+        .Where(b => b.BookingDate.Date < DateTime.Today ||
+                    b.Status == BookingStatus.Rejected)
+        .OrderByDescending(b => b.BookingDate)
+        .ToList() ?? new List<SupplierBooking>();
 }
 
-<h2>Supplier Dashboard</h2>
+<div class="container py-4">
 
-@if (supplier != null)
-{
-    <h4>Welcome, @supplier.Name!</h4>
-    <p>Email: @supplier.Email</p>
-    <p>Phone: @supplier.Phone</p>
+    <!-- Supplier info -->
+    <div class="mb-4">
+        <h2 class="fw-bold">Dashboard</h2>
 
-    <a asp-action="Services"
-       asp-route-supplierId="@supplier.Id"
-       class="btn btn-outline-primary mb-3">
-        My Services
-    </a>
-}
+        @if (supplier != null)
+        {
+            <p class="text-muted mb-1">
+                Welcome, @supplier.Name!
+            </p>
 
-<hr />
+            <div class="text-muted small mb-3">
+                <span>@supplier.Email</span>
+                <span class="mx-2">|</span>
+                <span>@supplier.Phone</span>
+            </div>
 
-<h3>Booking Overview</h3>
+            <a asp-action="Services"
+               asp-route-supplierId="@supplier.Id"
+               class="btn btn-outline-secondary">
+                My Services
+            </a>
+        }
+    </div>
 
-<div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Total Bookings</h6>
-                <h3>@ViewBag.TotalBookings</h3>
+    <!-- Overview -->
+    <h5 class="fw-bold mb-3">Booking Overview</h5>
+
+    <div class="row mb-4">
+
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Total Bookings</small>
+                    <h3 class="fw-bold mb-0">@ViewBag.TotalBookings</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Pending</small>
+                    <h3 class="fw-bold mb-0">@ViewBag.PendingBookings</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Accepted</small>
+                    <h3 class="fw-bold text-success mb-0">@ViewBag.AcceptedBookings</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6 mb-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <small class="text-muted">Rejected</small>
+                    <h3 class="fw-bold text-danger mb-0">@ViewBag.RejectedBookings</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Notifications -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Tabs -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white pt-3">
+            <h5 class="fw-bold mb-3">My Bookings</h5>
+
+            <ul class="nav nav-tabs card-header-tabs" id="bookingTabs">
+                <li class="nav-item">
+                    <button class="nav-link active"
+                            id="upcoming-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#upcoming"
+                            type="button">
+                        Incoming Requests
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link"
+                            id="history-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#history"
+                            type="button">
+                        History
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body">
+
+            <div class="tab-content">
+
+                <!-- Upcoming requests tab -->
+                <div class="tab-pane fade show active" id="upcoming">
+
+                    <p class="text-muted small">
+                        Pending requests and bookings for upcoming events.
+                    </p>
+
+                    @if (!upcomingBookings.Any())
+                    {
+                        <div class="text-center py-5">
+                            <h6 class="fw-bold">No Upcoming Bookings</h6>
+                            <p class="text-muted mb-0">
+                                New booking requests will appear here.
+                            </p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead style="background-color: #FCEEF2;">
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Event Date</th>
+                                        <th>Time</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var booking in upcomingBookings)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@booking.ServiceName</td>
+                                            <td>@booking.BookingDate.ToString("MMM dd, yyyy")</td>
+                                            <td>@booking.StartTime - @booking.EndTime</td>
+                                            <td>₱@booking.Price.ToString("N2")</td>
+                                            <td>
+                                                @if (booking.Status == BookingStatus.Pending)
+                                                {
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                }
+                                                else if (booking.Status == BookingStatus.Accepted)
+                                                {
+                                                    <span class="badge bg-success">Accepted</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@booking.Status</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (booking.Status == BookingStatus.Pending)
+                                                {
+                                                    <div class="d-flex gap-1">
+                                                        <form asp-action="Accept" method="post">
+                                                            <input type="hidden" name="bookingId" value="@booking.Id" />
+                                                            <input type="hidden" name="supplierId" value="@supplier?.Id" />
+                                                            <button type="submit" class="btn btn-sm text-white"
+                                                                    style="background-color: #D97896;">
+                                                                Accept
+                                                            </button>
+                                                        </form>
+
+                                                        <form asp-action="Decline" method="post">
+                                                            <input type="hidden" name="bookingId" value="@booking.Id" />
+                                                            <input type="hidden" name="supplierId" value="@supplier?.Id" />
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                                Decline
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">No action</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+
+                <!-- Booking history tab -->
+                <div class="tab-pane fade" id="history">
+
+                    <p class="text-muted small">
+                        Past bookings.
+                    </p>
+
+                    @if (!historyBookings.Any())
+                    {
+                        <div class="text-center py-5">
+                            <h6 class="fw-bold">No Booking History</h6>
+                            <p class="text-muted mb-0">
+                                Your past bookings will appear here.
+                            </p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead style="background-color: #FCEEF2;">
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Event Date</th>
+                                        <th>Time</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var booking in historyBookings)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@booking.ServiceName</td>
+                                            <td>@booking.BookingDate.ToString("MMM dd, yyyy")</td>
+                                            <td>@booking.StartTime - @booking.EndTime</td>
+                                            <td>₱@booking.Price.ToString("N2")</td>
+                                            <td>
+                                                @if (booking.Status == BookingStatus.Rejected)
+                                                {
+                                                    <span class="badge bg-danger">Rejected</span>
+                                                }
+                                                else if (booking.Status == BookingStatus.Accepted)
+                                                {
+                                                    <span class="badge bg-success">Accepted</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@booking.Status</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+
             </div>
         </div>
     </div>
 
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Pending Bookings</h6>
-                <h3>@ViewBag.PendingBookings</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Accepted Bookings</h6>
-                <h3>@ViewBag.AcceptedBookings</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Rejected Bookings</h6>
-                <h3>@ViewBag.RejectedBookings</h3>
-            </div>
-        </div>
-    </div>
 </div>
-
-<hr />
-
-<h3>My Bookings</h3>
-
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Success"]
-    </div>
-}
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["Error"]
-    </div>
-}
-
-@if (Model == null || !Model.Any())
-{
-    <p>No bookings available.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-            <thead>
-                <tr>
-                    <th>Service</th>
-                    <th>Booking Date</th>
-                    <th>Time</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var booking in Model)
-                {
-                    <tr>
-                        <td>@booking.ServiceName</td>
-                        <td>@booking.BookingDate.ToString("MMM dd, yyyy")</td>
-                        <td>@booking.StartTime - @booking.EndTime</td>
-                        <td>₱@booking.Price.ToString("N2")</td>
-                        <td>@booking.Status</td>
-                        <td>
-                            @if (booking.Status == BookingStatus.Pending)
-                            {
-                                <form asp-action="Accept" method="post" class="d-inline">
-                                    <input type="hidden" name="bookingId" value="@booking.Id" />
-                                    <input type="hidden" name="supplierId" value="@supplier?.Id" />
-                                    <button type="submit" class="btn btn-success btn-sm">
-                                        Accept
-                                    </button>
-                                </form>
-
-                                <form asp-action="Decline" method="post" class="d-inline">
-                                    <input type="hidden" name="bookingId" value="@booking.Id" />
-                                    <input type="hidden" name="supplierId" value="@supplier?.Id" />
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        Decline
-                                    </button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}

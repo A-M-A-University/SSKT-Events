@@ -2,16 +2,17 @@
 
 @{
     ViewData["Title"] = "Customer Dashboard";
-
-    var recentEvents = ViewBag.RecentEvents as List<EventRecord>
-                       ?? new List<EventRecord>();
+    var recentEvents = ViewBag.RecentEvents as List<EventRecord> ??
+        new List<EventRecord>();
 }
 
 <div class="container py-4">
 
     <!-- Welcome Section -->
     <div class="mb-4">
-        <h4>Welcome, @(ViewBag.CustomerName ?? "Client")!</h4>
+        <h4 class="text-dark">
+            Welcome, @(ViewBag.CustomerName ?? "Client")!
+        </h4>
         <p class="text-muted">
             Here's an overview of your events.
         </p>
@@ -21,37 +22,37 @@
     <div class="row g-3 mb-4">
 
         <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm h-100">
+            <div class="card bg-white text-dark shadow-sm border-0 h-100">
                 <div class="card-body">
                     <h6 class="text-muted">Total Events</h6>
-                    <h3>@(ViewBag.TotalEvents ?? 0)</h3>
+                    <h3 class="fw-bold">@(ViewBag.TotalEvents ?? 0)</h3>
                 </div>
             </div>
         </div>
 
         <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm h-100">
+            <div class="card bg-white text-dark shadow-sm border-0 h-100">
                 <div class="card-body">
                     <h6 class="text-muted">Upcoming Events</h6>
-                    <h3>@(ViewBag.UpcomingEvents ?? 0)</h3>
+                    <h3 class="fw-bold">@(ViewBag.UpcomingEvents ?? 0)</h3>
                 </div>
             </div>
         </div>
 
         <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm h-100">
+            <div class="card bg-white text-dark shadow-sm border-0 h-100">
                 <div class="card-body">
                     <h6 class="text-muted">Pending Approval</h6>
-                    <h3>@(ViewBag.PendingApproval ?? 0)</h3>
+                    <h3 class="fw-bold">@(ViewBag.PendingApproval ?? 0)</h3>
                 </div>
             </div>
         </div>
 
         <div class="col-md-6 col-lg-3">
-            <div class="card shadow-sm h-100">
+            <div class="card bg-white text-dark shadow-sm border-0 h-100">
                 <div class="card-body">
                     <h6 class="text-muted">Completed Events</h6>
-                    <h3>@(ViewBag.CompletedEvents ?? 0)</h3>
+                    <h3 class="fw-bold">@(ViewBag.CompletedEvents ?? 0)</h3>
                 </div>
             </div>
         </div>
@@ -59,9 +60,10 @@
     </div>
 
     <!-- Recent Events -->
-    <div class="card shadow-sm border-0">
+    <div class="card bg-white text-dark shadow-sm border-0">
 
-        <div class="card-header bg-white py-3">
+        <div class="card-header text-white py-3"
+             style="background-color: #D97896;">
             <h5 class="mb-0">Recent Events</h5>
         </div>
 
@@ -74,7 +76,8 @@
             else
             {
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+                    <table class="table table-hover align-middle mb-0">
+
                         <thead>
                             <tr>
                                 <th>Event Name</th>
@@ -95,6 +98,7 @@
                                 </tr>
                             }
                         </tbody>
+
                     </table>
                 </div>
             }

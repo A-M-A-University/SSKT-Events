@@ -49,7 +49,9 @@ public class OrganizerController : Controller
             .ToListAsync();
 
         var packageIds = await _context.EventPackages
-            .Where(p => p.OrganizerId == organizer.Id)
+            .Where(p =>
+                p.OrganizerId == organizer.Id &&
+                !p.IsArchived)
             .Select(p => p.Id)
             .ToListAsync();
 

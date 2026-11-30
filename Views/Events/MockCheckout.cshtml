@@ -1,49 +1,102 @@
 @model SSKT_Events.Models.EventPayment
 
 @{
-    ViewData["Title"] = "PayMongo Test Checkout";
+    ViewData["Title"] = "PayMongo Checkout";
 }
 
-<div class="container mt-4" style="max-width: 520px;">
-    <div class="card shadow-sm border-success">
-        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-            <strong>PayMongo Checkout</strong>
-            <span class="badge bg-warning text-dark">TEST MODE</span>
-        </div>
-        <div class="card-body">
-            <p class="text-muted mb-1">Merchant: <strong>SSKT Events</strong></p>
-            <p class="text-muted mb-3">Session ID: <code>@Model.PayMongoCheckoutSessionId</code></p>
+<div class="container py-5">
 
-            <div class="border rounded p-3 mb-3 bg-light">
-                <div class="d-flex justify-content-between">
-                    <span>@Model.Event?.Name (@(Model.IsDownPayment ? "Down Payment" : "Payment"))</span>
-                    <strong>₱@Model.Amount.ToString("N2")</strong>
+    <div class="mx-auto" style="max-width: 520px;">
+
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Payment Checkout</h2>
+            <p class="text-muted">Review your payment details.</p>
+        </div>
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header text-white d-flex justify-content-between align-items-center"
+                 style="background-color: #D97896;">
+                <h5 class="mb-0">PayMongo Checkout</h5>
+                <span class="badge bg-warning text-dark">Test Only</span>
+            </div>
+
+            <div class="card-body p-4">
+
+                <div class="mb-3">
+                    <small class="text-muted">Merchant</small>
+                    <h6 class="fw-bold mb-0">SSKT Events</h6>
                 </div>
-            </div>
 
-            <div class="mb-3">
-                <label class="form-label fw-bold">Select Payment Method</label>
-                <select class="form-select" id="paymentMethod">
-                    <option value="gcash">GCash (Test Wallet)</option>
-                    <option value="paymaya">Maya (Test Wallet)</option>
-                    <option value="grab_pay">GrabPay (Test Wallet)</option>
-                    <option value="card">Credit / Debit Card (4242 •••• 4242)</option>
-                </select>
-            </div>
+                <div class="mb-4">
+                    <small class="text-muted">Session ID</small>
+                    <div>
+                        <code class="text-break">@Model.PayMongoCheckoutSessionId</code>
+                    </div>
+                </div>
 
-            <div class="d-grid gap-2">
-                <a asp-action="PaymentSuccess"
-                   asp-route-paymentId="@Model.Id"
-                   class="btn btn-success btn-lg">
-                    Authorize Test Payment (₱@Model.Amount.ToString("N2"))
-                </a>
+                <hr />
 
-                <a asp-action="PaymentCancel"
-                   asp-route-paymentId="@Model.Id"
-                   class="btn btn-outline-danger">
-                    Fail / Cancel Test Payment
-                </a>
+                <h6 class="fw-bold mb-3">Order Summary</h6>
+
+                <div class="bg-light rounded p-3 mb-4">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <span class="fw-semibold">@Model.Event?.Name</span>
+                            <div class="small text-muted">
+                                @(Model.IsDownPayment ? "Down Payment" : "Payment")
+                            </div>
+                        </div>
+
+                        <strong class="text-nowrap">
+                            ₱@Model.Amount.ToString("N2")
+                        </strong>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">Total Amount</span>
+                        <h5 class="fw-bold mb-0" style="color: #D97896;">
+                            ₱@Model.Amount.ToString("N2")
+                        </h5>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="paymentMethod" class="form-label fw-semibold">
+                        Select a Payment Method
+                    </label>
+
+                    <select class="form-select" id="paymentMethod">
+                        <option value="gcash">GCash (Test Wallet)</option>
+                        <option value="paymaya">Maya (Test Wallet)</option>
+                        <option value="grab_pay">GrabPay (Test Wallet)</option>
+                        <option value="card">Credit / Debit Card (4242 •••• 4242)</option>
+                    </select>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a asp-action="PaymentSuccess"
+                       asp-route-paymentId="@Model.Id"
+                       class="btn btn-lg text-white"
+                       style="background-color: #D97896;">
+                        Proceed with Payment (₱@Model.Amount.ToString("N2"))
+                    </a>
+
+                    <a asp-action="PaymentCancel"
+                       asp-route-paymentId="@Model.Id"
+                       class="btn btn-outline-secondary">
+                        Cancel Payment
+                    </a>
+                </div>
+
+                <p class="text-center text-muted small mt-4 mb-0">
+                    This is a test checkout. No real money is being used.
+                </p>
+
             </div>
         </div>
+
     </div>
 </div>

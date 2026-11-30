@@ -163,10 +163,11 @@ public class EventsController : Controller
         eventRecord.UpdateStatus();
         await _context.SaveChangesAsync();
 
-        if (eventRecord.Status == EventStatus.Completed ||
+        if (eventRecord.Status == EventStatus.Ongoing ||
+            eventRecord.Status == EventStatus.Completed ||
             eventRecord.Status == EventStatus.Cancelled)
         {
-            TempData["Error"] = "Can't edit completed/cancelled events.";
+            TempData["Error"] = "Can't edit ongoing, completed, or cancelled events.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -187,10 +188,11 @@ public class EventsController : Controller
         eventRecord.UpdateStatus();
         await _context.SaveChangesAsync();
 
-        if (eventRecord.Status == EventStatus.Completed ||
+        if (eventRecord.Status == EventStatus.Ongoing ||
+            eventRecord.Status == EventStatus.Completed ||
             eventRecord.Status == EventStatus.Cancelled)
         {
-            TempData["Error"] = "Can't edit completed/cancelled events.";
+            TempData["Error"] = "Can't edit ongoing, completed, or cancelled events.";
             return RedirectToAction(nameof(Details), new { id = updated.Id });
         }
 
@@ -224,9 +226,10 @@ public class EventsController : Controller
         eventRecord.UpdateStatus();
         await _context.SaveChangesAsync();
 
-        if (eventRecord.Status == EventStatus.Completed)
+        if (eventRecord.Status == EventStatus.Ongoing ||
+            eventRecord.Status == EventStatus.Completed)
         {
-            TempData["Error"] = "Can't cancel completed events.";
+            TempData["Error"] = "Can't cancel ongoing or completed events.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
@@ -248,9 +251,10 @@ public class EventsController : Controller
         eventRecord.UpdateStatus();
         await _context.SaveChangesAsync();
 
-        if (eventRecord.Status == EventStatus.Completed)
+        if (eventRecord.Status == EventStatus.Ongoing ||
+            eventRecord.Status == EventStatus.Completed)
         {
-            TempData["Error"] = "Can't cancel completed events.";
+            TempData["Error"] = "Can't cancel ongoing or completed events.";
             return RedirectToAction(nameof(Details), new { id });
         }
 

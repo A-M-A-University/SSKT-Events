@@ -15,7 +15,7 @@
         <a asp-action="Create"
            class="btn text-white"
            style="background-color: #D97896;">
-            + Create New Event
+            Create New Event
         </a>
     </div>
 
@@ -63,8 +63,8 @@
                                 <td>₱@item.TotalBudget.ToString("N2")</td>
                                 <td>@item.Status</td>
                                 <td>
-                                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm" style="background-color: #D1889F; color: white;">Details</a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm" style="background-color: #B86B83; color: white;">Edit</a>
                                 </td>
                             </tr>
                         }

@@ -1,43 +1,97 @@
+
 @model SSKT_Events.Models.EventRecord
 
 @{
-    ViewData["Title"] = "Cancel";
+    ViewData["Title"] = "Cancel Event";
 }
 
-<h1>Cancel Event</h1>
+<div class="container py-4">
 
-<h4>Are you sure you want to cancel this event?</h4>
-<hr />
-
-<dl class="row">
-    <dt class="col-sm-3">Event Name</dt>
-    <dd class="col-sm-9">@Model.Name</dd>
-
-    <dt class="col-sm-3">Event Date</dt>
-    <dd class="col-sm-9">@Model.EventDate.ToString("MMMM dd, yyyy")</dd>
-
-    <dt class="col-sm-3">Location</dt>
-    <dd class="col-sm-9">@Model.Location</dd>
-
-    <dt class="col-sm-3">Status</dt>
-    <dd class="col-sm-9">@Model.Status</dd>
-</dl>
-
-<p class="text-danger">
-    Your supplier bookings for this event will also be cancelled.
-    The event record will be kept for reference.
-</p>
-
-<form asp-action="Cancel" method="post">
-    <input type="hidden" name="id" value="@Model.Id" />
-
-    <div class="form-group mb-3">
-        <label for="reason" class="control-label">Reason (optional)</label>
-        <textarea name="reason" id="reason" class="form-control" rows="3"></textarea>
+    <div class="mb-4">
+        <h2>Cancel Event</h2>
+        <p class="text-muted">Review the event details before proceeding.</p>
     </div>
 
-    <div class="form-group">
-        <input type="submit" value="Yes, Cancel Event" class="btn btn-danger" />
-        <a asp-action="Details" asp-route-id="@Model.Id">No, Go Back</a>
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header text-white py-3"
+             style="background-color: #D97896;">
+            <h5 class="mb-0">Cancellation Confirmation</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-danger">
+                <strong>Warning!</strong>
+                Cancelling this event will also cancel its associated supplier bookings.
+                The event record will remain available for reference.
+            </div>
+
+            <!-- Event info -->
+            <h5 class="mb-3">Event Information</h5>
+
+            <div class="row mb-4">
+
+                <div class="col-md-6 mb-3">
+                    <strong>Event Name</strong>
+                    <p class="text-muted mb-0">@Model.Name</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Event Date</strong>
+                    <p class="text-muted mb-0">@Model.EventDate.ToString("MMMM dd, yyyy")</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Location</strong>
+                    <p class="text-muted mb-0">@Model.Location</p>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Status</strong>
+                    <p class="text-muted mb-0">@Model.Status</p>
+                </div>
+
+            </div>
+
+            <hr />
+
+            <!-- Cancellation form -->
+            <form asp-action="Cancel" method="post">
+
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-4">
+                    <label for="reason" class="form-label">
+                        Reason for Cancellation (Optional)
+                    </label>
+
+                    <textarea name="reason"
+                              id="reason"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Enter your reason for cancelling this event..."></textarea>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <button type="submit"
+                            class="btn btn-danger"
+                            onclick="return confirm('Are you sure you want to cancel this event?');">
+                        Cancel Event
+                    </button>
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-secondary">
+                        Go Back
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
     </div>
-</form>
+
+</div>

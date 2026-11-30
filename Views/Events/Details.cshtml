@@ -1,183 +1,344 @@
 @model SSKT_Events.Models.EventRecord
 
 @{
-    ViewData["Title"] = "View Event Details";
+    ViewData["Title"] = "Event Details";
 }
 
-<h1>Event Details</h1>
+<div class="container py-4">
 
-<h4>Event Record</h4>
-<hr />
+    <!-- Notifications -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 
-@if (TempData["Error"] != null)
-{
-    <p class="text-danger">@TempData["Error"]</p>
-}
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 
-@if (TempData["Success"] != null)
-{
-    <p class="text-success">@TempData["Success"]</p>
-}
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="mb-1">@Model.Name</h2>
+            <p class="text-muted mb-0">Event Details</p>
+        </div>
 
-<div>
-    <h5>Event Information</h5>
-    <hr />
-
-    <dl class="row">
-        <dt class="col-sm-3">Event Name</dt>
-        <dd class="col-sm-9">@Model.Name</dd>
-
-        <dt class="col-sm-3">Event Type</dt>
-        <dd class="col-sm-9">@Model.Type</dd>
-
-        <dt class="col-sm-3">Event Date</dt>
-        <dd class="col-sm-9">@Model.EventDate.ToString("MMMM dd, yyyy")</dd>
-
-        <dt class="col-sm-3">Start Time</dt>
-        <dd class="col-sm-9">@Model.StartTime.ToString(@"hh\:mm")</dd>
-
-        <dt class="col-sm-3">End Time</dt>
-        <dd class="col-sm-9">@Model.EndTime.ToString(@"hh\:mm")</dd>
-
-        <dt class="col-sm-3">Location</dt>
-        <dd class="col-sm-9">@Model.Location</dd>
-
-        <dt class="col-sm-3">Expected Guests</dt>
-        <dd class="col-sm-9">@Model.ExpectedGuests</dd>
-
-        <dt class="col-sm-3">Description</dt>
-        <dd class="col-sm-9">@Model.Description</dd>
-
-        <dt class="col-sm-3">Special Requirements</dt>
-        <dd class="col-sm-9">@Model.SpecialRequirements</dd>
-
-        <dt class="col-sm-3">Status</dt>
-        <dd class="col-sm-9">
+        <div>
             @if (Model.Status == SSKT_Events.Models.EventStatus.Completed)
             {
                 if (Model.OutstandingBalance > 0)
                 {
-                    <span class="text-warning">Completed - Balance Due</span>
+                    <span class="badge bg-warning text-dark fs-6">Completed - Balance Due</span>
                 }
                 else
                 {
-                    <span class="text-success">Completed</span>
+                    <span class="badge bg-success fs-6">Completed</span>
                 }
+            }
+            else if (Model.Status == SSKT_Events.Models.EventStatus.Cancelled)
+            {
+                <span class="badge bg-danger fs-6">Cancelled</span>
             }
             else
             {
-                @Model.Status
+                <span class="badge bg-secondary fs-6">@Model.Status</span>
             }
-        </dd>
-    </dl>
+        </div>
+    </div>
 
-    <h5>Budget Summary</h5>
-    <hr />
+    <!-- Event buttons -->
+    <div class="mb-4 d-flex flex-wrap gap-2">
 
-    <dl class="row">
-        <dt class="col-sm-3">Total Budget</dt>
-        <dd class="col-sm-9">₱@Model.TotalBudget.ToString("N2")</dd>
+        @if (Model.Status != SSKT_Events.Models.EventStatus.Completed &&
+             Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-outline-secondary">
+                Edit Event Details
+            </a>
 
-        <dt class="col-sm-3">Booked Services</dt>
-        <dd class="col-sm-9">₱@Model.TotalBookedCost.ToString("N2")</dd>
+            <a asp-controller="Catalog"
+               asp-action="Index"
+               asp-route-eventId="@Model.Id"
+               class="btn text-white"
+               style="background-color: #D97896;">
+                Browse & Book Services
+            </a>
 
-        <dt class="col-sm-3">Remaining Budget</dt>
-        <dd class="col-sm-9">₱@Model.RemainingBudget.ToString("N2")</dd>
+            <a asp-action="Cancel"
+               asp-route-id="@Model.Id"
+               class="btn btn-outline-danger">
+                Cancel Event
+            </a>
+        }
 
-        <dt class="col-sm-3">Budget Used</dt>
-        <dd class="col-sm-9">@Model.BudgetUsedPercent.ToString("0")%</dd>
-    </dl>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Events
+        </a>
+    </div>
 
-    @if (Model.IsOverBudget)
-    {
-        <p class="text-danger">Warning! Event budget exceeded!</p>
-    }
+    <!-- Event info -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header text-white py-3"
+             style="background-color: #D97896;">
+            <h5 class="mb-0">Event Information</h5>
+        </div>
 
-    <h5>Supplier Bookings</h5>
-    <hr />
+        <div class="card-body">
+            <div class="row g-3">
 
-    @if (!Model.Bookings.Any())
-    {
-        <p>No bookings yet.</p>
-    }
-    else
-    {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Service</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var b in Model.Bookings)
-                {
-                    <tr>
-                        <td>
-                            @b.ServiceName
-                            @if (b.Package != null)
+                <div class="col-md-6">
+                    <strong>Event Type</strong>
+                    <p class="text-muted">@Model.Type</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Event Date</strong>
+                    <p class="text-muted">@Model.EventDate.ToString("MMMM dd, yyyy")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Start Time</strong>
+                    <p class="text-muted">@Model.StartTime.ToString(@"hh\:mm")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>End Time</strong>
+                    <p class="text-muted">@Model.EndTime.ToString(@"hh\:mm")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Location</strong>
+                    <p class="text-muted">@Model.Location</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Expected Guests</strong>
+                    <p class="text-muted">@Model.ExpectedGuests</p>
+                </div>
+
+                <div class="col-12">
+                    <strong>Description</strong>
+                    <p class="text-muted">@(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)</p>
+                </div>
+
+                <div class="col-12">
+                    <strong>Special Requirements</strong>
+                    <p class="text-muted">@(string.IsNullOrWhiteSpace(Model.SpecialRequirements) ? "None specified." : Model.SpecialRequirements)</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget view -->
+    <h5 class="mb-3">Budget Overview</h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Budget</p>
+                    <h4 class="fw-bold">₱@Model.TotalBudget.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Booked Services</p>
+                    <h4 class="fw-bold">₱@Model.TotalBookedCost.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Remaining Budget</p>
+                    <h4 class="fw-bold">₱@Model.RemainingBudget.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Budget Used</p>
+                    <h4 class="fw-bold">@Model.BudgetUsedPercent.ToString("0")%</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Budget -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between mb-2">
+                <strong>Budget Usage</strong>
+                <span>@Model.BudgetUsedPercent.ToString("0")%</span>
+            </div>
+
+            <div class="progress" style="height: 12px;">
+                <div class="progress-bar"
+                     role="progressbar"
+                     style="width: @(Math.Clamp(Model.BudgetUsedPercent, 0, 100))%; background-color: #D97896;"
+                     aria-valuenow="@Model.BudgetUsedPercent"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+            </div>
+
+            @if (Model.IsOverBudget)
+            {
+                <p class="text-danger mt-3 mb-0">
+                    Warning! Your event budget has been exceeded.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <!-- Supplier bookings -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header text-white py-3"
+             style="background-color: #D97896;">
+            <h5 class="mb-0">Supplier Bookings</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.Bookings.Any())
+            {
+                <p class="text-muted mb-0">No supplier bookings yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var b in Model.Bookings)
                             {
-                                <small class="text-muted">Package: @b.Package.Name</small>
+                                <tr>
+                                    <td>
+                                        @b.ServiceName
+
+                                        @if (b.Package != null)
+                                        {
+                                            <small class="d-block text-muted">
+                                                Package: @b.Package.Name
+                                            </small>
+                                        }
+                                    </td>
+
+                                    <td>@b.BookingDate.ToString("MMM dd, yyyy")</td>
+
+                                    <td>
+                                        @b.StartTime.ToString(@"hh\:mm") -
+                                        @b.EndTime.ToString(@"hh\:mm")
+                                    </td>
+
+                                    <td>₱@b.Price.ToString("N2")</td>
+
+                                    <td>@b.Status</td>
+
+                                    <td>
+                                        @if ((b.Status == SSKT_Events.Models.BookingStatus.Pending ||
+                                              b.Status == SSKT_Events.Models.BookingStatus.Accepted) &&
+                                             Model.Status != SSKT_Events.Models.EventStatus.Ongoing &&
+                                             Model.Status != SSKT_Events.Models.EventStatus.Completed &&
+                                             Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
+                                        {
+                                            <form asp-action="CancelBooking" method="post">
+                                                <input type="hidden" name="bookingId" value="@b.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        onclick="return confirm('Do you want to cancel this booking?');">
+                                                    Cancel
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                </tr>
                             }
-                        </td>
-                        <td>@b.BookingDate.ToString("MMM dd, yyyy")</td>
-                        <td>@b.StartTime.ToString(@"hh\:mm") - @b.EndTime.ToString(@"hh\:mm")</td>
-                        <td>₱@b.Price.ToString("N2")</td>
-                        <td>@b.Status</td>
-                        <td>
-                            @if ((b.Status == SSKT_Events.Models.BookingStatus.Pending ||
-                                  b.Status == SSKT_Events.Models.BookingStatus.Accepted) &&
-                                 Model.Status != SSKT_Events.Models.EventStatus.Ongoing &&
-                                 Model.Status != SSKT_Events.Models.EventStatus.Completed &&
-                                 Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
-                            {
-                                <form asp-action="CancelBooking" method="post">
-                                    <input type="hidden" name="bookingId" value="@b.Id" />
-                                    <button type="submit"
-                                            class="btn btn-danger btn-sm"
-                                            onclick="return confirm('Do you want to cancel this booking?');">
-                                        Cancel
-                                    </button>
-                                </form>
-                            }
-                            else
-                            {
-                                <span class="text-muted">-</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+                        </tbody>
 
-    <h5>Payment Summary</h5>
-    <hr />
+                    </table>
+                </div>
+            }
 
-    <dl class="row">
-        <dt class="col-sm-3">Total Paid</dt>
-        <dd class="col-sm-9">₱@Model.TotalPaid.ToString("N2")</dd>
+        </div>
+    </div>
 
-        <dt class="col-sm-3">Outstanding Balance</dt>
-        <dd class="col-sm-9">₱@Model.OutstandingBalance.ToString("N2")</dd>
-    </dl>
+    <!-- Payment -->
+    <h5 class="mb-3">Payment Overview</h5>
 
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Paid</p>
+                    <h4 class="fw-bold text-success">₱@Model.TotalPaid.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Outstanding Balance</p>
+                    <h4 class="fw-bold text-danger">₱@Model.OutstandingBalance.ToString("N2")</h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Payment messages -->
     @if (Model.Status == SSKT_Events.Models.EventStatus.Completed)
     {
         if (Model.OutstandingBalance > 0)
         {
-            <p class="text-warning">
+            <div class="alert alert-warning">
                 This event is completed, but you still have an outstanding balance.
                 Please pay the remaining balance below.
-            </p>
+            </div>
         }
         else
         {
-            <p class="text-success">Payments are settled.</p>
+            <div class="alert alert-success">
+                Payments are settled.
+            </div>
         }
     }
 
@@ -185,66 +346,110 @@
     {
         @if (Model.HasConfirmedBookings && Model.OutstandingBalance > 0)
         {
-            <a asp-action="AddPayment" asp-route-id="@Model.Id" class="btn btn-primary mb-3">
-                Pay with PayMongo
-            </a>
+            <div class="mb-4">
+                <a asp-action="AddPayment"
+                   asp-route-id="@Model.Id"
+                   class="btn text-white"
+                   style="background-color: #D97896;">
+                    Pay with PayMongo
+                </a>
+            </div>
         }
         else if (!Model.HasConfirmedBookings)
         {
-            <p>Payments can only be made once a supplier has accepted a booking request.</p>
+            <p class="text-muted">
+                Payments can only be made once a supplier has accepted a booking request.
+            </p>
         }
     }
 
-    @if (Model.Payments.Any())
+    <!-- Payment history -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header text-white py-3"
+             style="background-color: #D97896;">
+            <h5 class="mb-0">Payment History</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.Payments.Any())
+            {
+                <p class="text-muted mb-0">No payment records yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Receipt</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var p in Model.Payments)
+                            {
+                                <tr>
+                                    <td>
+                                        @(string.IsNullOrEmpty(p.ReceiptNumber) ? "-" : p.ReceiptNumber)
+                                    </td>
+
+                                    <td>@(p.IsDownPayment ? "Down Payment" : "Payment")</td>
+
+                                    <td>
+                                        @(p.PaidDate?.ToString("MMM dd, yyyy") ??
+                                          p.DueDate.ToString("MMM dd, yyyy"))
+                                    </td>
+
+                                    <td>₱@p.Amount.ToString("N2")</td>
+
+                                    <td>
+                                        @if (p.IsPaid)
+                                        {
+                                            <span class="badge bg-success">Paid</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Cancellation information -->
+    @if (Model.Status == SSKT_Events.Models.EventStatus.Cancelled)
     {
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Receipt</th>
-                    <th>Type</th>
-                    <th>Date Paid</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var p in Model.Payments)
-                {
-                    <tr>
-                        <td>@(string.IsNullOrEmpty(p.ReceiptNumber) ? "-" : p.ReceiptNumber)</td>
-                        <td>@(p.IsDownPayment ? "Down payment" : "Payment")</td>
-                        <td>@(p.PaidDate?.ToString("MMM dd, yyyy") ?? p.DueDate.ToString("MMM dd, yyyy"))</td>
-                        <td>₱@p.Amount.ToString("N2")</td>
-                        <td>@(p.IsPaid ? "Paid" : "Pending")</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="alert alert-danger">
+            <strong>Event Cancelled</strong>
+            <p class="mb-0">
+                Cancelled on @Model.CancelledAt?.ToString("MMM dd, yyyy")
+
+                @(string.IsNullOrWhiteSpace(Model.CancellationReason)
+                    ? ""
+                    : "- " + Model.CancellationReason)
+            </p>
+        </div>
     }
 
-    <a asp-action="Index">Back to Events</a>
+    <!-- Back -->
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Events
+        </a>
+    </div>
 
-    @if (Model.Status != SSKT_Events.Models.EventStatus.Completed &&
-         Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
-    {
-        <text> | </text>
-        <a asp-action="Edit" asp-route-id="@Model.Id">Edit Event</a>
-
-        <text> | </text>
-        <a asp-action="Cancel" asp-route-id="@Model.Id">Cancel Event</a>
-
-        <text> | </text>
-        <a asp-controller="Catalog"
-           asp-action="Index"
-           asp-route-eventId="@Model.Id">Browse & Book</a>
-    }
-    else if (Model.Status == SSKT_Events.Models.EventStatus.Cancelled)
-    {
-        <p class="text-danger">
-            Cancelled on @Model.CancelledAt?.ToString("MMM dd, yyyy")
-            @(string.IsNullOrWhiteSpace(Model.CancellationReason)
-                ? ""
-                : "- " + Model.CancellationReason)
-        </p>
-    }
 </div>

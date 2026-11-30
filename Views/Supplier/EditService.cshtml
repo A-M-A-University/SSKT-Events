@@ -1,3 +1,4 @@
+
 @using SSKT_Events.Models
 @model SupplierService
 
@@ -5,35 +6,88 @@
     ViewData["Title"] = "Edit Service";
 }
 
-<h2>Edit Service</h2>
+<div class="container py-4">
 
-<form asp-action="EditService" method="post">
-    @Html.AntiForgeryToken()
-
-    <input type="hidden" asp-for="Id" />
-    <input type="hidden" asp-for="SupplierId" />
-
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">Service Name</label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Edit Service</h2>
+        <p class="text-muted mb-0">
+            Update the details of your service.
+        </p>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label">Description</label>
-        <textarea asp-for="Description" class="form-control"></textarea>
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header text-white py-3"
+             style="background-color: #D97896;">
+            <h5 class="mb-0 fw-semibold">Service Information</h5>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="Price" class="form-label">Price</label>
-        <input asp-for="Price" type="number" step="0.01" class="form-control" />
-        <span asp-validation-for="Price" class="text-danger"></span>
-    </div>
+        <div class="card-body p-4">
 
-    <button type="submit" class="btn btn-primary">Update Service</button>
-    <a asp-action="Services" asp-route-supplierId="@Model.SupplierId" class="btn btn-secondary">Cancel</a>
-</form>
+            <form asp-action="EditService" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="SupplierId" />
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">
+                        Service Name
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           placeholder="Enter service name" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Describe the service you offer"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Price" class="form-label fw-semibold">
+                        Price
+                    </label>
+
+                    <div class="input-group">
+                        <span class="input-group-text">₱</span>
+
+                        <input asp-for="Price"
+                               type="number"
+                               step="0.01"
+                               class="form-control"
+                               placeholder="0.00" />
+                    </div>
+
+                    <span asp-validation-for="Price"
+                          class="text-danger small"></span>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Services"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn text-white"
+                            style="background-color: #D97896;">
+                        Update
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

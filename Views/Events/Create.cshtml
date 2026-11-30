@@ -2,90 +2,132 @@
 @using SSKT_Events.Models
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Create Event";
 }
 
-<h1>Create</h1>
+<div class="container py-4">
 
-<h4>Event Record</h4>
-<hr />
-
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Create" method="post">
-
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="form-group mb-3">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="Type" class="control-label"></label>
-                <select asp-for="Type"
-                        asp-items="Html.GetEnumSelectList<EventType>()"
-                        class="form-control">
-                </select>
-                <span asp-validation-for="Type" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="EventDate" class="control-label"></label>
-                <input asp-for="EventDate" type="date" class="form-control" />
-                <span asp-validation-for="EventDate" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="StartTime" class="control-label"></label>
-                <input asp-for="StartTime" type="time" class="form-control" />
-                <span asp-validation-for="StartTime" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="EndTime" class="control-label"></label>
-                <input asp-for="EndTime" type="time" class="form-control" />
-                <span asp-validation-for="EndTime" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="Location" class="control-label"></label>
-                <input asp-for="Location" class="form-control" />
-                <span asp-validation-for="Location" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="TotalBudget" class="control-label"></label>
-                <input asp-for="TotalBudget" type="number" step="0.01" class="form-control" />
-                <span asp-validation-for="TotalBudget" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="ExpectedGuests" class="control-label"></label>
-                <input asp-for="ExpectedGuests" type="number" class="form-control" />
-                <span asp-validation-for="ExpectedGuests" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="Description" class="control-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-
-            <div class="form-group mb-3">
-                <label asp-for="SpecialRequirements" class="control-label"></label>
-                <textarea asp-for="SpecialRequirements" class="form-control" rows="2"></textarea>
-                <span asp-validation-for="SpecialRequirements" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-                <a asp-action="Index">Back to List</a>
-            </div>
-
-        </form>
+    <div class="mb-4">
+        <h2 class="fw-bold">Create Event</h2>
+        <p class="text-muted">Fill in the details below.</p>
     </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header text-white" style="background-color: #D97896;">
+            <h5 class="mb-0">Event Information</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <h6 class="fw-bold mb-3">Basic Information</h6>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Type" class="form-label"></label>
+                        <select asp-for="Type"
+                                asp-items="Html.GetEnumSelectList<EventType>()"
+                                class="form-select">
+                        </select>
+                        <span asp-validation-for="Type" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <h6 class="fw-bold mb-3">Schedule & Location</h6>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="EventDate" class="form-label"></label>
+                        <input asp-for="EventDate" type="date" class="form-control" />
+                        <span asp-validation-for="EventDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="StartTime" class="form-label"></label>
+                        <input asp-for="StartTime" type="time" class="form-control" />
+                        <span asp-validation-for="StartTime" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="EndTime" class="form-label"></label>
+                        <input asp-for="EndTime" type="time" class="form-control" />
+                        <span asp-validation-for="EndTime" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label asp-for="Location" class="form-label"></label>
+                        <input asp-for="Location" class="form-control" />
+                        <span asp-validation-for="Location" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <h6 class="fw-bold mb-3">Budget & Guests</h6>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TotalBudget" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">₱</span>
+                            <input asp-for="TotalBudget" type="number"
+                                   step="0.01" class="form-control" />
+                        </div>
+                        <span asp-validation-for="TotalBudget" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ExpectedGuests" class="form-label"></label>
+                        <input asp-for="ExpectedGuests" type="number" class="form-control" />
+                        <span asp-validation-for="ExpectedGuests" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <h6 class="fw-bold mb-3">Additional Information</h6>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="SpecialRequirements" class="form-label"></label>
+                    <textarea asp-for="SpecialRequirements" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="SpecialRequirements" class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn text-white"
+                            style="background-color: #D97896;">
+                        Create Event
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Back
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
 </div>
 
 @section Scripts {

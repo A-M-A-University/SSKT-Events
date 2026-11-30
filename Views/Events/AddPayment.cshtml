@@ -1,67 +1,115 @@
 @model SSKT_Events.Models.EventRecord
 
 @{
-    ViewData["Title"] = "Pay via PayMongo";
+    ViewData["Title"] = "Add Payment";
 }
 
-<h1>Pay via PayMongo</h1>
+<div class="container py-4">
 
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">@TempData["Error"]</div>
-}
-
-<h4>Payment Summary</h4>
-<hr />
-
-<dl class="row">
-    <dt class="col-sm-3">Event Name</dt>
-    <dd class="col-sm-9">@Model.Name</dd>
-
-    <dt class="col-sm-3">Total Booked Cost</dt>
-    <dd class="col-sm-9">₱@Model.TotalBookedCost.ToString("N2")</dd>
-
-    <dt class="col-sm-3">Total Paid</dt>
-    <dd class="col-sm-9">₱@Model.TotalPaid.ToString("N2")</dd>
-
-    <dt class="col-sm-3">Outstanding Balance</dt>
-    <dd class="col-sm-9"><strong>₱@Model.OutstandingBalance.ToString("N2")</strong></dd>
-</dl>
-
-<hr />
-
-<div class="row">
-    <div class="col-md-5">
-        <form asp-action="AddPayment" method="post">
-            <input type="hidden" name="eventId" value="@Model.Id" />
-
-            <div class="form-group mb-3">
-                <label for="amount" class="control-label">Amount to Pay (₱)</label>
-                <div class="input-group">
-                    <input type="number" name="amount" id="amount"
-                           step="0.01" min="20.00"
-                           max="@Model.OutstandingBalance"
-                           value="@Model.OutstandingBalance.ToString("0.00")"
-                           class="form-control" required />
-                    <button type="button" class="btn btn-outline-secondary"
-                            onclick="document.getElementById('amount').value='@Model.OutstandingBalance.ToString("0.00")'">
-                        Full Balance
-                    </button>
-                </div>
-                <small class="text-muted">Minimum ₱20.00. You will be redirected to PayMongo's secure checkout page.</small>
-            </div>
-
-            <div class="form-group mb-3">
-                <input type="checkbox" name="isDownPayment" value="true" id="isDownPayment" />
-                <label for="isDownPayment">This is a down payment</label>
-            </div>
-
-            <div class="form-group">
-                <button type="submit" class="btn btn-success">
-                    Pay with PayMongo
-                </button>
-                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Cancel</a>
-            </div>
-        </form>
+    <div class="mb-4">
+        <h2 class="fw-bold">Pay now</h2>
+        <p class="text-muted">Review your balance and proceed with your payment.</p>
     </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Payment summary -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header text-white" style="background-color: #D97896;">
+            <h5 class="mb-0">Payment Summary</h5>
+        </div>
+
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">@Model.Name</h5>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">Total Cost of Bookings</small>
+                        <h5 class="fw-bold mb-0">₱@Model.TotalBookedCost.ToString("N2")</h5>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 bg-light rounded">
+                        <small class="text-muted">Total Paid</small>
+                        <h5 class="fw-bold text-success mb-0">₱@Model.TotalPaid.ToString("N2")</h5>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3 rounded" style="background-color: #FCEEF2;">
+                        <small class="text-muted">Outstanding Balance</small>
+                        <h5 class="fw-bold mb-0" style="color: #D97896;">
+                            ₱@Model.OutstandingBalance.ToString("N2")
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment form -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">Payment Details</h5>
+
+            <form asp-action="AddPayment" method="post">
+                <input type="hidden" name="eventId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label for="amount" class="form-label fw-semibold">
+                        Amount to Pay (₱)
+                    </label>
+
+                    <div class="input-group">
+                        <input type="number" name="amount" id="amount"
+                               step="0.01" min="20.00"
+                               max="@Model.OutstandingBalance"
+                               value="@Model.OutstandingBalance.ToString("0.00")"
+                               class="form-control" required />
+
+                        <button type="button" class="btn btn-outline-secondary"
+                                onclick="document.getElementById('amount').value='@Model.OutstandingBalance.ToString("0.00")'">
+                            Full Balance
+                        </button>
+                    </div>
+
+                    <small class="text-muted">
+                        The minimum payment is ₱20.00. You will be redirected to the PayMongo checkout page.
+                    </small>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox" name="isDownPayment" value="true"
+                           id="isDownPayment" class="form-check-input" />
+                    <label for="isDownPayment" class="form-check-label">
+                        This is a down payment
+                    </label>
+                </div>
+
+                <hr />
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn text-white"
+                            style="background-color: #D97896;">
+                        Pay with PayMongo
+                    </button>
+
+                    <a asp-action="Details" asp-route-id="@Model.Id"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
 </div>

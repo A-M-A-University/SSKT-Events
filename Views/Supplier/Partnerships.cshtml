@@ -6,94 +6,149 @@
 
 <div class="container py-4">
 
-    <h2>Partnership Requests</h2>
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Partnership Requests</h2>
+        <p class="text-muted mb-0">
+            Manage partnership requests from event organizers.
+        </p>
+    </div>
 
-    <p class="text-muted">
-        Manage partnership requests from event organizers.
-    </p>
+    <!-- Partnership table -->
+    <div class="card border-0 shadow-sm">
 
-    <hr />
-
-    @if (!Model.Any())
-    {
-        <p>No partnership requests yet.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover">
-                <thead>
-                    <tr>
-                        <th>Organizer</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var request in Model)
-                    {
-                        <tr>
-                            <td>@request.Organizer?.Name</td>
-                            <td>@request.Organizer?.Email</td>
-                            <td>@request.Organizer?.Phone</td>
-
-                            <td>
-                                @if (request.Status == "Pending")
-                                {
-                                    <span class="badge bg-warning text-dark">Pending</span>
-                                }
-                                else if (request.Status == "Accepted")
-                                {
-                                    <span class="badge bg-success">Accepted</span>
-                                }
-                                else if (request.Status == "Rejected")
-                                {
-                                    <span class="badge bg-danger">Rejected</span>
-                                }
-                            </td>
-
-                            <td>
-                                @if (request.Status == "Pending")
-                                {
-                                    <div class="d-flex gap-2">
-
-                                        <form asp-action="AcceptPartnership" method="post">
-                                            <input type="hidden"
-                                                   name="id"
-                                                   value="@request.Id" />
-
-                                            <button type="submit"
-                                                    class="btn btn-success btn-sm">
-                                                Accept
-                                            </button>
-                                        </form>
-
-                                        <form asp-action="RejectPartnership" method="post">
-                                            <input type="hidden"
-                                                   name="id"
-                                                   value="@request.Id" />
-
-                                            <button type="submit"
-                                                    class="btn btn-danger btn-sm">
-                                                Reject
-                                            </button>
-                                        </form>
-
-                                    </div>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">No action available</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Organizer Partnerships</h5>
+            <small class="text-muted">
+                Review and manage your partnership connections.
+            </small>
         </div>
-    }
 
+        <div class="card-body p-0">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h6 class="fw-semibold mb-2">
+                        No partnership requests.
+                    </h6>
+
+                    <p class="text-muted mb-0">
+                        New requests
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead style="background-color: #FCEEF2;">
+                            <tr>
+                                <th class="ps-4">Organizer</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var request in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-semibold">
+                                        @request.Organizer?.Name
+                                    </td>
+
+                                    <td>
+                                        @request.Organizer?.Email
+                                    </td>
+
+                                    <td>
+                                        @request.Organizer?.Phone
+                                    </td>
+
+                                    <td>
+                                        @if (request.Status == "Pending")
+                                        {
+                                            <span class="badge rounded-pill bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        }
+                                        else if (request.Status == "Accepted")
+                                        {
+                                            <span class="badge rounded-pill bg-success">
+                                                Accepted
+                                            </span>
+                                        }
+                                        else if (request.Status == "Rejected")
+                                        {
+                                            <span class="badge rounded-pill bg-danger">
+                                                Rejected
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill bg-secondary">
+                                                @request.Status
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (request.Status == "Pending")
+                                        {
+                                            <div class="d-flex justify-content-center gap-2">
+
+                                                <form asp-action="AcceptPartnership"
+                                                      method="post">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@request.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm text-white"
+                                                            style="background-color: #D97896;">
+                                                        Accept
+                                                    </button>
+                                                </form>
+
+                                                <form asp-action="RejectPartnership"
+                                                      method="post"
+                                                      onsubmit="return confirm('Do you want to reject this collaboration?');">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@request.Id" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger">
+                                                        Reject
+                                                    </button>
+                                                </form>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                No action available
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
 </div>

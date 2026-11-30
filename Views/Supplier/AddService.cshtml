@@ -1,3 +1,4 @@
+
 @using SSKT_Events.Models
 @model SupplierService
 
@@ -5,7 +6,61 @@
     ViewData["Title"] = "Add Service";
 }
 
-<div class="container py-4">
+<style>
+    .supplier-form {
+        color: #59404B;
+    }
+
+    .supplier-form h2 {
+        color: #B86B83;
+    }
+
+    .supplier-form .form-card {
+        border: 1px solid #E8B8C8;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .supplier-form .form-header {
+        background-color: #D1889F;
+        color: white;
+    }
+
+    .supplier-form .form-control:focus {
+        border-color: #D1889F;
+        box-shadow: 0 0 0 0.2rem rgba(209, 136, 159, 0.2);
+    }
+
+    .supplier-form .input-group-text {
+        background-color: #F3DCE4;
+        border-color: #E8B8C8;
+        color: #8F4962;
+    }
+
+    .supplier-form .btn-rose {
+        background-color: #D1889F;
+        border-color: #D1889F;
+        color: white;
+    }
+
+    .supplier-form .btn-rose:hover {
+        background-color: #B86B83;
+        border-color: #B86B83;
+        color: white;
+    }
+
+    .supplier-form .btn-outline-rose {
+        color: #B86B83;
+        border-color: #D1889F;
+    }
+
+    .supplier-form .btn-outline-rose:hover {
+        background-color: #D1889F;
+        color: white;
+    }
+</style>
+
+<div class="container py-4 supplier-form">
 
     <div class="mb-4">
         <h2 class="fw-bold mb-1">Add a Service</h2>
@@ -14,9 +69,8 @@
         </p>
     </div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-header text-white py-3"
-             style="background-color: #D97896;">
+    <div class="card form-card shadow-sm">
+        <div class="card-header form-header py-3">
             <h5 class="mb-0 fw-semibold">Service Information</h5>
         </div>
 
@@ -40,6 +94,7 @@
                     <span asp-validation-for="Name"
                           class="text-danger small"></span>
                 </div>
+
                 <div class="mb-3">
                     <label asp-for="Description" class="form-label fw-semibold">
                         Description
@@ -53,6 +108,7 @@
                     <span asp-validation-for="Description"
                           class="text-danger small"></span>
                 </div>
+
                 <div class="mb-4">
                     <label asp-for="Price" class="form-label fw-semibold">
                         Price
@@ -71,15 +127,15 @@
                     <span asp-validation-for="Price"
                           class="text-danger small"></span>
                 </div>
+
                 <div class="d-flex justify-content-end gap-2">
                     <a asp-action="Services"
-                       class="btn btn-outline-secondary">
+                       class="btn btn-outline-rose">
                         Cancel
                     </a>
 
                     <button type="submit"
-                            class="btn text-white"
-                            style="background-color: #D97896;">
+                            class="btn btn-rose">
                         Save
                     </button>
                 </div>

@@ -1,3 +1,4 @@
+
 @using SSKT_Events.Models
 @model SupplierService
 
@@ -5,34 +6,115 @@
     ViewData["Title"] = "Add Service";
 }
 
-<h2>Add Service</h2>
+<style>
+    .supplier-form {
+        max-width: 700px;
+        color: #59404B;
+    }
 
-<form asp-action="AddService" method="post">
-    @Html.AntiForgeryToken()
+    .supplier-form h2 {
+        color: #B86B83;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
 
-    <input type="hidden" asp-for="SupplierId" value="@ViewBag.SupplierId" />
+    .supplier-form .form-card {
+        background-color: white;
+        border: 1px solid #E8B8C8;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 3px 10px rgba(209, 136, 159, 0.06);
+    }
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label">Service Name</label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+    .supplier-form .form-label {
+        color: #8F4962;
+        font-weight: 600;
+    }
+
+    .supplier-form .form-control {
+        border: 1px solid #DDB2BF;
+        border-radius: 7px;
+        padding: 10px 12px;
+    }
+
+    .supplier-form .form-control:focus {
+        border-color: #D1889F;
+        box-shadow: 0 0 0 0.2rem rgba(209, 136, 159, 0.2);
+    }
+
+    .supplier-form .btn-pink {
+        background-color: #D1889F;
+        border-color: #D1889F;
+        color: white;
+    }
+
+    .supplier-form .btn-pink:hover {
+        background-color: #B86B83;
+        border-color: #B86B83;
+        color: white;
+    }
+
+    .supplier-form .btn-outline-pink {
+        background-color: white;
+        border: 1px solid #D1889F;
+        color: #B86B83;
+    }
+
+    .supplier-form .btn-outline-pink:hover {
+        background-color: #F3DCE4;
+        color: #8F4962;
+    }
+</style>
+
+<div class="supplier-form">
+
+    <h2>Add Service</h2>
+
+    <div class="form-card">
+
+        <form asp-action="AddService" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="SupplierId" value="@ViewBag.SupplierId" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Service Name</label>
+                <input asp-for="Name" class="form-control" placeholder="Enter service name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Enter service description"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Price" class="form-label">Price (₱)</label>
+                <input asp-for="Price"
+                       type="number"
+                       step="0.01"
+                       class="form-control"
+                       placeholder="Enter service price" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-pink">
+                Save Service
+            </button>
+
+            <a asp-action="Services"
+               asp-route-supplierId="@ViewBag.SupplierId"
+               class="btn btn-outline-pink ms-2">
+                Cancel
+            </a>
+        </form>
+
     </div>
-
-    <div class="mb-3">
-        <label asp-for="Description" class="form-label">Description</label>
-        <textarea asp-for="Description" class="form-control"></textarea>
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Price" class="form-label">Price</label>
-        <input asp-for="Price" type="number" step="0.01" class="form-control" />
-        <span asp-validation-for="Price" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Save Service</button>
-    <a asp-action="Services" asp-route-supplierId="@ViewBag.SupplierId" class="btn btn-secondary">Cancel</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -10,149 +11,205 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SSKT_Events.styles.css" asp-append-version="true" />
+
+    <style>
+        /* Supplier Pink Theme */
+        .supplier-sidebar {
+            background-color: #F3DCE4;
+            min-height: 75vh;
+            border-right: 1px solid #E8B8C8 !important;
+        }
+
+        .supplier-sidebar h5 {
+            color: #B86B83;
+            font-weight: 700;
+            padding: 10px;
+        }
+
+        .supplier-sidebar .nav-link {
+            color: #59404B !important;
+            padding: 12px 15px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .supplier-sidebar .nav-link:hover {
+            background-color: #E6B2C1;
+            color: #8F4962 !important;
+        }
+
+        .supplier-sidebar .nav-link.active {
+            background-color: #D1889F;
+            color: white !important;
+            font-weight: 600;
+        }
+
+        .supplier-main {
+            background-color: #FFF8FA;
+            min-height: 75vh;
+        }
+
+        .supplier-layout .navbar-brand {
+            color: #B86B83;
+            font-weight: 700;
+        }
+
+        .supplier-layout .navbar-brand:hover {
+            color: #D1889F;
+        }
+    </style>
 </head>
 
 <body>
 
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
+        var isCustomerArea = currentController == "CustomerDashboard" || currentController == "Events";
+        var isSupplierArea = currentController == "Supplier";
+        var isOrganizerArea = currentController == "Organizer";
+    }
+
+    <div class="@(isSupplierArea ? "supplier-layout" : "")">
+
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+                <div class="container-fluid">
+
+                    <a class="navbar-brand"
+                       asp-controller="Home"
+                       asp-action="Index">
+                        SSKT Events
+                    </a>
+
+                    <button class="navbar-toggler"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target=".navbar-collapse">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+
+                        <ul class="navbar-nav flex-grow-1">
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Home"
+                                   asp-action="Index">
+                                    Home
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Home"
+                                   asp-action="Privacy">
+                                    Privacy
+                                </a>
+                            </li>
+
+                        </ul>
+
+                        <partial name="_LoginPartial" />
+
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        @if (isCustomerArea || isSupplierArea || isOrganizerArea)
+        {
             <div class="container-fluid">
+                <div class="row">
 
-                <a class="navbar-brand"
-                   asp-controller="Home"
-                   asp-action="Index">
-                    SSKT Events
-                </a>
+                    <aside class="col-md-3 col-lg-2 border-end p-3 @(isSupplierArea ? "supplier-sidebar" : "")">
 
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                        <h5>Dashboard Menu</h5>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                        <nav class="nav flex-column mt-3">
 
-                    <ul class="navbar-nav flex-grow-1">
+                            @if (isCustomerArea)
+                            {
+                                <a asp-controller="CustomerDashboard" asp-action="Index" class="nav-link text-dark">
+                                    Dashboard
+                                </a>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Home"
-                               asp-action="Index">
-                                Home
-                            </a>
-                        </li>
+                                <a asp-controller="Events" asp-action="Index" class="nav-link text-dark">
+                                    My Events
+                                </a>
+                            }
+                            else if (isSupplierArea)
+                            {
+                                <a asp-controller="Supplier"
+                                   asp-action="Index"
+                                   class="nav-link @(currentAction == "Index" ? "active" : "")">
+                                    Dashboard
+                                </a>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Privacy
-                            </a>
-                        </li>
+                                <a asp-controller="Supplier"
+                                   asp-action="Services"
+                                   class="nav-link @(currentAction == "Services" || currentAction == "AddService" || currentAction == "EditService" ? "active" : "")">
+                                    My Services
+                                </a>
 
-                    </ul>
+                                <a asp-controller="Supplier"
+                                   asp-action="Partnerships"
+                                   class="nav-link @(currentAction == "Partnerships" ? "active" : "")">
+                                    Partnership Requests
+                                </a>
+                            }
+                            else if (isOrganizerArea)
+                            {
+                                <a asp-controller="Organizer" asp-action="Index" class="nav-link text-dark">
+                                    Dashboard
+                                </a>
 
-                    <partial name="_LoginPartial" />
+                                <a asp-controller="Organizer" asp-action="Packages" class="nav-link text-dark">
+                                    Packages
+                                </a>
+
+                                <a asp-controller="Organizer" asp-action="Suppliers" class="nav-link text-dark">
+                                    Suppliers
+                                </a>
+
+                                <a asp-controller="Organizer" asp-action="CreatePackage" class="nav-link text-dark">
+                                    Create Package
+                                </a>
+                            }
+
+                        </nav>
+
+                    </aside>
+
+                    <main class="col-md-9 col-lg-10 p-4 @(isSupplierArea ? "supplier-main" : "")">
+                        @RenderBody()
+                    </main>
 
                 </div>
             </div>
-        </nav>
-    </header>
+        }
+        else
+        {
+            <div class="container">
+                <main role="main" class="pb-3">
+                    @RenderBody()
+                </main>
+            </div>
+        }
 
-    
-@{
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        <footer class="border-top footer text-muted">
+            <div class="container">
+                &copy; 2026 - SSKT_Events -
+                <a asp-controller="Home" asp-action="Privacy">
+                    Privacy
+                </a>
+            </div>
+        </footer>
 
-    var isCustomerArea = currentController == "CustomerDashboard" || currentController == "Events";
-    var isSupplierArea = currentController == "Supplier";
-    var isOrganizerArea = currentController == "Organizer";
-}
-
-@if (isCustomerArea || isSupplierArea || isOrganizerArea)
-{
-    <div class="container-fluid">
-        <div class="row">
-
-            <aside class="col-md-3 col-lg-2 border-end p-3">
-
-                <h5>Dashboard Menu</h5>
-
-                <nav class="nav flex-column mt-3">
-
-                    @if (isCustomerArea)
-                    {
-                        <a asp-controller="CustomerDashboard" asp-action="Index" class="nav-link text-dark">
-                            Dashboard
-                        </a>
-
-                        <a asp-controller="Events" asp-action="Index" class="nav-link text-dark">
-                            My Events
-                        </a>
-                    }
-                    else if (isSupplierArea)
-                    {
-                        <a asp-controller="Supplier" asp-action="Index" class="nav-link text-dark">
-                            Dashboard
-                        </a>
-
-                        <a asp-controller="Supplier" asp-action="Services" class="nav-link text-dark">
-                            My Services
-                        </a>
-
-                        <a asp-controller="Supplier" asp-action="Partnerships" class="nav-link text-dark">
-                            Partnership Requests
-                        </a>
-                    }
-                    else if (isOrganizerArea)
-                    {
-                        <a asp-controller="Organizer" asp-action="Index" class="nav-link text-dark">
-                            Dashboard
-                        </a>
-
-                        <a asp-controller="Organizer" asp-action="Packages" class="nav-link text-dark">
-                            Packages
-                        </a>
-
-                        <a asp-controller="Organizer" asp-action="Suppliers" class="nav-link text-dark">
-                            Suppliers
-                        </a>
-
-                        <a asp-controller="Organizer" asp-action="CreatePackage" class="nav-link text-dark">
-                            Create Package
-                        </a>
-                    }
-
-                </nav>
-
-            </aside>
-
-            <main class="col-md-9 col-lg-10 p-4">
-                @RenderBody()
-            </main>
-
-        </div>
     </div>
-}
-else
-{
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-}
-
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - SSKT_Events -
-            <a asp-controller="Home" asp-action="Privacy">
-                Privacy
-            </a>
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

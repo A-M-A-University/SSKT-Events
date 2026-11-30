@@ -7,131 +7,306 @@
     var supplier = ViewBag.Supplier as Supplier;
 }
 
-<h2>Supplier Dashboard</h2>
+<style>
+    .supplier-dashboard {
+        color: #59404B;
+    }
 
-@if (supplier != null)
-{
-    <h4>Welcome, @supplier.Name!</h4>
-    <p>Email: @supplier.Email</p>
-    <p>Phone: @supplier.Phone</p>
+    .supplier-dashboard h2,
+    .supplier-dashboard h3 {
+        color: #B86B83;
+        font-weight: 700;
+    }
 
-    <a asp-action="Services"
-       asp-route-supplierId="@supplier.Id"
-       class="btn btn-outline-primary mb-3">
-        My Services
-    </a>
-}
+    .welcome-card {
+        background: linear-gradient(135deg, #D1889F, #E6B2C1);
+        color: white;
+        border-radius: 14px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 12px rgba(209, 136, 159, 0.2);
+    }
 
-<hr />
+    .welcome-card h4 {
+        font-weight: 700;
+    }
 
-<h3>Booking Overview</h3>
+    .btn-pink {
+        background-color: #D1889F;
+        border-color: #D1889F;
+        color: white;
+        border-radius: 8px;
+        font-weight: 600;
+    }
 
-<div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Total Bookings</h6>
-                <h3>@ViewBag.TotalBookings</h3>
-            </div>
-        </div>
+    .btn-pink:hover {
+        background-color: #B86B83;
+        border-color: #B86B83;
+        color: white;
+    }
+
+    .stat-card {
+        background-color: white;
+        border: 1px solid #E8B8C8;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(209, 136, 159, 0.10);
+        transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .stat-card .card-body {
+        padding: 22px;
+    }
+
+    .stat-card h6 {
+        color: #B86B83;
+        font-weight: 600;
+    }
+
+    .stat-card h3 {
+        color: #D1889F;
+        font-size: 30px;
+        margin-top: 10px;
+        margin-bottom: 0;
+    }
+
+    .booking-container {
+        background: white;
+        border: 1px solid #E8B8C8;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(209, 136, 159, 0.08);
+    }
+
+    .booking-table thead th {
+        background-color: #F3DCE4;
+        color: #8F4962;
+        border-color: #E8B8C8;
+        white-space: nowrap;
+    }
+
+    .booking-table td {
+        vertical-align: middle;
+    }
+
+    .booking-table tbody tr:hover {
+        background-color: #FFF8FA;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background-color: #FFF0D6;
+        color: #956000;
+    }
+
+    .status-accepted {
+        background-color: #E1F4E8;
+        color: #267342;
+    }
+
+    .status-rejected {
+        background-color: #FCE4E8;
+        color: #B33B55;
+    }
+
+    .btn-accept {
+        background-color: #D1889F;
+        border-color: #D1889F;
+        color: white;
+    }
+
+    .btn-accept:hover {
+        background-color: #B86B83;
+        border-color: #B86B83;
+        color: white;
+    }
+
+    .btn-decline {
+        background-color: white;
+        border: 1px solid #B86B83;
+        color: #B86B83;
+    }
+
+    .btn-decline:hover {
+        background-color: #F3DCE4;
+        color: #8F4962;
+    }
+
+    .empty-bookings {
+        text-align: center;
+        padding: 35px;
+        color: #B86B83;
+    }
+</style>
+
+<div class="supplier-dashboard">
+
+    <div class="mb-4">
+        <h2>Supplier Dashboard</h2>
+        <p class="text-muted">Manage your bookings and supplier services.</p>
     </div>
 
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Pending Bookings</h6>
-                <h3>@ViewBag.PendingBookings</h3>
+    @if (supplier != null)
+    {
+        <div class="welcome-card">
+            <h4>Welcome, @supplier.Name!</h4>
+            <p class="mb-1">Email: @supplier.Email</p>
+            <p class="mb-3">Phone: @supplier.Phone</p>
+
+            <a asp-action="Services"
+               asp-route-supplierId="@supplier.Id"
+               class="btn btn-light">
+                My Services
+            </a>
+        </div>
+    }
+
+    <h3 class="mb-3">Booking Overview</h3>
+
+    <div class="row mb-4">
+
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <h6>Total Bookings</h6>
+                    <h3>@ViewBag.TotalBookings</h3>
+                </div>
             </div>
         </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <h6>Pending Bookings</h6>
+                    <h3>@ViewBag.PendingBookings</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <h6>Accepted Bookings</h6>
+                    <h3>@ViewBag.AcceptedBookings</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <h6>Rejected Bookings</h6>
+                    <h3>@ViewBag.RejectedBookings</h3>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Accepted Bookings</h6>
-                <h3>@ViewBag.AcceptedBookings</h3>
-            </div>
+    <h3 class="mb-3">My Bookings</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
         </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="booking-container">
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-bookings">
+                <h5>No Bookings Available</h5>
+                <p class="mb-0">Your booking requests will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover booking-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Booking Date</th>
+                            <th>Time</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var booking in Model)
+                        {
+                            <tr>
+                                <td>@booking.ServiceName</td>
+                                <td>@booking.BookingDate.ToString("MMM dd, yyyy")</td>
+                                <td>@booking.StartTime - @booking.EndTime</td>
+                                <td>₱@booking.Price.ToString("N2")</td>
+
+                                <td>
+                                    @{
+                                        var statusClass = booking.Status.ToString() switch
+                                        {
+                                            "Pending" => "status-pending",
+                                            "Accepted" => "status-accepted",
+                                            "Rejected" => "status-rejected",
+                                            _ => ""
+                                        };
+                                    }
+
+                                    <span class="status-badge @statusClass">
+                                        @booking.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (booking.Status == BookingStatus.Pending)
+                                    {
+                                        <form asp-action="Accept" method="post" class="d-inline">
+                                            <input type="hidden" name="bookingId" value="@booking.Id" />
+                                            <input type="hidden" name="supplierId" value="@supplier?.Id" />
+
+                                            <button type="submit" class="btn btn-accept btn-sm mb-1">
+                                                Accept
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="Decline" method="post" class="d-inline">
+                                            <input type="hidden" name="bookingId" value="@booking.Id" />
+                                            <input type="hidden" name="supplierId" value="@supplier?.Id" />
+
+                                            <button type="submit" class="btn btn-decline btn-sm mb-1">
+                                                Decline
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
     </div>
 
-    <div class="col-md-3 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h6 class="card-title">Rejected Bookings</h6>
-                <h3>@ViewBag.RejectedBookings</h3>
-            </div>
-        </div>
-    </div>
 </div>
-
-<hr />
-
-<h3>My Bookings</h3>
-
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["Success"]
-    </div>
-}
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["Error"]
-    </div>
-}
-
-@if (Model == null || !Model.Any())
-{
-    <p>No bookings available.</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-            <thead>
-                <tr>
-                    <th>Service</th>
-                    <th>Booking Date</th>
-                    <th>Time</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var booking in Model)
-                {
-                    <tr>
-                        <td>@booking.ServiceName</td>
-                        <td>@booking.BookingDate.ToString("MMM dd, yyyy")</td>
-                        <td>@booking.StartTime - @booking.EndTime</td>
-                        <td>₱@booking.Price.ToString("N2")</td>
-                        <td>@booking.Status</td>
-                        <td>
-                            @if (booking.Status == BookingStatus.Pending)
-                            {
-                                <form asp-action="Accept" method="post" class="d-inline">
-                                    <input type="hidden" name="bookingId" value="@booking.Id" />
-                                    <input type="hidden" name="supplierId" value="@supplier?.Id" />
-                                    <button type="submit" class="btn btn-success btn-sm">
-                                        Accept
-                                    </button>
-                                </form>
-
-                                <form asp-action="Decline" method="post" class="d-inline">
-                                    <input type="hidden" name="bookingId" value="@booking.Id" />
-                                    <input type="hidden" name="supplierId" value="@supplier?.Id" />
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        Decline
-                                    </button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-}

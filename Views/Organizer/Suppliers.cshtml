@@ -2,101 +2,133 @@
 
 @{
     ViewData["Title"] = "Suppliers";
+
     var partnerships = ViewBag.Partnerships
         as List<SSKT_Events.Models.OrganizerSupplier>
         ?? new List<SSKT_Events.Models.OrganizerSupplier>();
 }
 
-<div class="container py-4">
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h4 class="fw-bold">Suppliers</h4>
+        <p class="text-muted mb-0">
+            View registered suppliers and manage partnership requests.
+        </p>
+    </div>
 
-    <h2>Suppliers</h2>
-    <p class="text-muted">
-        View registered suppliers and manage partnership requests.
-    </p>
+    <!-- Suppliers table -->
+    <div class="card shadow-sm border-0">
 
-    <hr />
-
-    @if (!Model.Any())
-    {
-        <p>No suppliers have registered yet.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover">
-                <thead>
-                    <tr>
-                        <th>Supplier Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Partnership Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var supplier in Model)
-                    {
-                        var partnership = partnerships
-                            .FirstOrDefault(p => p.SupplierId == supplier.Id);
-
-                        <tr>
-                            <td>@supplier.Name</td>
-                            <td>@supplier.Email</td>
-                            <td>@supplier.Phone</td>
-
-                            <td>
-                                @if (partnership == null)
-                                {
-                                    <span class="badge bg-secondary">No Request</span>
-                                }
-                                else if (partnership.Status == "Pending")
-                                {
-                                    <span class="badge bg-warning text-dark">Pending</span>
-                                }
-                                else if (partnership.Status == "Accepted")
-                                {
-                                    <span class="badge bg-success">Accepted</span>
-                                }
-                                else if (partnership.Status == "Rejected")
-                                {
-                                    <span class="badge bg-danger">Rejected</span>
-                                }
-                            </td>
-
-                            <td>
-                                @if (partnership == null ||
-                                     partnership.Status == "Rejected")
-                                {
-                                    <form asp-action="ConnectSupplier" method="post">
-                                        <input type="hidden"
-                                               name="supplierId"
-                                               value="@supplier.Id" />
-
-                                        <button type="submit"
-                                                class="btn btn-primary btn-sm">
-                                            Request Partnership
-                                        </button>
-                                    </form>
-                                }
-                                else if (partnership.Status == "Pending")
-                                {
-                                    <button class="btn btn-secondary btn-sm" disabled>
-                                        Request Sent
-                                    </button>
-                                }
-                                else if (partnership.Status == "Accepted")
-                                {
-                                    <button class="btn btn-success btn-sm" disabled>
-                                        Partnered
-                                    </button>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="card-header py-3" style="background-color: #F3DCE4;">
+            <h5 class="mb-0 fw-semibold" style="color: #8F4962;">
+                Registered Suppliers
+            </h5>
         </div>
-    }
+
+        <div class="card-body">
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h6 class="text-muted">No suppliers have registered yet.</h6>
+                    <p class="text-muted mb-0">
+                        Registered suppliers will appear here.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Supplier Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Partnership Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var supplier in Model)
+                            {
+                                var partnership = partnerships
+                                    .FirstOrDefault(p => p.SupplierId == supplier.Id);
+
+                                <tr>
+                                    <td class="fw-semibold">@supplier.Name</td>
+                                    <td>@supplier.Email</td>
+                                    <td>@supplier.Phone</td>
+
+                                    <td>
+                                        @if (partnership == null)
+                                        {
+                                            <span class="badge bg-secondary rounded-pill">
+                                                No Request
+                                            </span>
+                                        }
+                                        else if (partnership.Status == "Pending")
+                                        {
+                                            <span class="badge rounded-pill"
+                                                  style="background-color: #F3DCE4; color: #8F4962;">
+                                                Pending
+                                            </span>
+                                        }
+                                        else if (partnership.Status == "Accepted")
+                                        {
+                                            <span class="badge rounded-pill"
+                                                  style="background-color: #D1889F;">
+                                                Accepted
+                                            </span>
+                                        }
+                                        else if (partnership.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger rounded-pill">
+                                                Rejected
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (partnership == null ||
+                                             partnership.Status == "Rejected")
+                                        {
+                                            <form asp-action="ConnectSupplier" method="post">
+                                                <input type="hidden"
+                                                       name="supplierId"
+                                                       value="@supplier.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm text-white"
+                                                        style="background-color: #D1889F;">
+                                                    Request Partnership
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (partnership.Status == "Pending")
+                                        {
+                                            <button class="btn btn-sm btn-outline-secondary" disabled>
+                                                Request Sent
+                                            </button>
+                                        }
+                                        else if (partnership.Status == "Accepted")
+                                        {
+                                            <button class="btn btn-sm btn-outline-success" disabled>
+                                                Partnered
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
 
 </div>

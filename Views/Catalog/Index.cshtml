@@ -1,3 +1,4 @@
+
 @using SSKT_Events.Models
 
 @{
@@ -9,124 +10,219 @@
     var suppliers = (List<Supplier>)ViewBag.Suppliers;
 }
 
-<h1>Book Services</h1>
+<div class="container-fluid py-4">
 
-<h4>Event: @ev.Name</h4>
+    <!-- Event information -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header text-white py-3" style="background-color: #D1889F;">
+            <h3 class="mb-0">Book Services</h3>
+        </div>
 
-<p>
-    Event Date: @ev.EventDate.ToString("MMMM dd, yyyy")
-    <br />
-    Total Budget: ₱@ev.TotalBudget.ToString("N2")
-    <br />
-    Remaining Budget: ₱@ev.RemainingBudget.ToString("N2")
-</p>
+        <div class="card-body">
+            <h5 class="fw-bold">@ev.Name</h5>
 
-<hr />
+            <div class="row mt-3">
+                <div class="col-md-4 mb-2">
+                    <strong>Event Date:</strong>
+                    @ev.EventDate.ToString("MMMM dd, yyyy")
+                </div>
 
-@if (TempData["Error"] != null)
-{
-    <p class="text-danger">@TempData["Error"]</p>
-}
+                <div class="col-md-4 mb-2">
+                    <strong>Total Budget:</strong>
+                    ₱@ev.TotalBudget.ToString("N2")
+                </div>
 
-@if (TempData["Success"] != null)
-{
-    <p class="text-success">@TempData["Success"]</p>
-}
+                <div class="col-md-4 mb-2">
+                    <strong>Remaining Budget:</strong>
+                    ₱@((ev.TotalBudget - ev.Bookings.Sum(b => b.Price)).ToString("N2"))
+                </div>
+            </div>
+        </div>
+    </div>
 
-<h4>Available Packages</h4>
+    <!-- Alerts -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
 
-@if (!packages.Any())
-{
-    <p>No packages are currently available.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Package</th>
-                <th>Description</th>
-                <th>Included Services</th>
-                <th>Price</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var p in packages)
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <!-- Available packages -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header py-3" style="background-color: #FCEEF2;">
+            <h4 class="mb-0" style="color: #B86B83;">Available Packages</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="mb-3">
+                <input type="text"
+                       id="packageSearch"
+                       class="form-control"
+                       placeholder="Search packages..." />
+            </div>
+
+            @if (!packages.Any())
             {
-                <tr>
-                    <td>@p.Name</td>
-                    <td>@p.Description</td>
-                    <td>
-                        @string.Join(", ", p.PackageServices
-                            .Where(ps => ps.Service != null)
-                            .Select(ps => ps.Service!.Name))
-                    </td>
-                    <td>₱@p.Price.ToString("N2")</td>
-                    <td>
-                        <form asp-action="BookPackage" method="post">
-                            <input type="hidden" name="eventId" value="@ev.Id" />
-                            <input type="hidden" name="packageId" value="@p.Id" />
-
-                            <button type="submit" class="btn btn-primary">
-                                Book Package
-                            </button>
-                        </form>
-                    </td>
-                </tr>
+                <p class="text-muted mb-0">No packages available.</p>
             }
-        </tbody>
-    </table>
-}
-
-<hr />
-
-<h4>Individual Services</h4>
-
-@if (!services.Any())
-{
-    <p>No individual services are currently available.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Service</th>
-                <th>Supplier</th>
-                <th>Description</th>
-                <th>Price</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var s in services)
+            else
             {
-                <tr>
-                    <td>@s.Name</td>
-                    <td>@suppliers.FirstOrDefault(x => x.Id == s.SupplierId)?.Name</td>
-                    <td>@s.Description</td>
-                    <td>₱@s.Price.ToString("N2")</td>
-                    <td>
-                        <form asp-action="BookService" method="post">
-                            <input type="hidden" name="eventId" value="@ev.Id" />
-                            <input type="hidden" name="serviceId" value="@s.Id" />
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr style="background-color: #FCEEF2;">
+                                <th>Package</th>
+                                <th>Description</th>
+                                <th>Included Services</th>
+                                <th>Price</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
 
-                            <button type="submit" class="btn btn-primary">
-                                Book
-                            </button>
-                        </form>
-                    </td>
-                </tr>
+                        <tbody id="packageRows">
+                            @foreach (var p in packages)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@p.Name</td>
+
+                                    <td>@p.Description</td>
+
+                                    <td>
+                                        @string.Join(", ",
+                                            p.PackageServices
+                                                .Where(ps => ps.Service != null)
+                                                .Select(ps => ps.Service!.Name))
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        ₱@p.Price.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <form asp-action="BookPackage" method="post">
+                                            <input type="hidden" name="eventId" value="@ev.Id" />
+                                            <input type="hidden" name="packageId" value="@p.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm text-white"
+                                                    style="background-color: #D1889F;">
+                                                Book Package
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
-        </tbody>
-    </table>
+        </div>
+    </div>
+
+    <!-- Individual services -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header py-3" style="background-color: #FCEEF2;">
+            <h4 class="mb-0" style="color: #B86B83;">Individual Services</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="mb-3">
+                <input type="text"
+                       id="serviceSearch"
+                       class="form-control"
+                       placeholder="Search services..." />
+            </div>
+
+            @if (!services.Any())
+            {
+                <p class="text-muted mb-0">No individual services available.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr style="background-color: #FCEEF2;">
+                                <th>Service</th>
+                                <th>Supplier</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="serviceRows">
+                            @foreach (var s in services)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@s.Name</td>
+
+                                    <td>
+                                        @suppliers.FirstOrDefault(x => x.Id == s.SupplierId)?.Name
+                                    </td>
+
+                                    <td>@s.Description</td>
+
+                                    <td class="fw-semibold">
+                                        ₱@s.Price.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <form asp-action="BookService" method="post">
+                                            <input type="hidden" name="eventId" value="@ev.Id" />
+                                            <input type="hidden" name="serviceId" value="@s.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm text-white"
+                                                    style="background-color: #D1889F;">
+                                                Book
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <a asp-controller="Events"
+       asp-action="Details"
+       asp-route-id="@ev.Id"
+       class="btn btn-outline-secondary">
+        Back
+    </a>
+
+</div>
+
+@section Scripts {
+    <script>
+        function setupSearch(inputId, rowsId) {
+            const searchInput = document.getElementById(inputId);
+
+            searchInput.addEventListener("input", function () {
+                const text = this.value.toLowerCase();
+
+                document.querySelectorAll(`#${rowsId} tr`).forEach(function (row) {
+                    const rowText = row.textContent.toLowerCase();
+
+                    row.style.display = rowText.includes(text) ? "" : "none";
+                });
+            });
+        }
+        setupSearch("packageSearch", "packageRows");
+        setupSearch("serviceSearch", "serviceRows");
+    </script>
 }
-
-<hr />
-
-<a asp-controller="Events"
-   asp-action="Details"
-   asp-route-id="@ev.Id">
-    Back to Event
-</a>

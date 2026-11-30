@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,32 +11,33 @@
     <link rel="stylesheet" href="~/SSKT_Events.styles.css" asp-append-version="true" />
 
     <style>
-        /* Supplier rose pink theme only */
-        .supplier-navbar {
+        /* Dashboard Navbar */
+        .dashboard-navbar {
             background-color: #D1889F !important;
         }
 
-        .supplier-navbar .navbar-brand,
-        .supplier-navbar .nav-link {
+        .dashboard-navbar .navbar-brand,
+        .dashboard-navbar .nav-link {
             color: white !important;
         }
 
-        .supplier-navbar .nav-link:hover {
+        .dashboard-navbar .nav-link:hover {
             color: #F3DCE4 !important;
         }
 
-        .supplier-sidebar {
+        /* Dashboard Sidebar */
+        .dashboard-sidebar {
             background-color: #F3DCE4;
             border-right: 1px solid #E8B8C8;
             min-height: 100%;
         }
 
-        .supplier-sidebar .sskt-sidebar-heading h6 {
+        .dashboard-sidebar .sskt-sidebar-heading h6 {
             color: #B86B83;
             font-weight: 700;
         }
 
-        .supplier-sidebar .sskt-sidebar-nav .nav-link {
+        .dashboard-sidebar .sskt-sidebar-nav .nav-link {
             color: #59404B;
             padding: 12px 15px;
             margin-bottom: 6px;
@@ -45,30 +45,32 @@
             transition: 0.2s;
         }
 
-        .supplier-sidebar .sskt-sidebar-nav .nav-link:hover {
+        .dashboard-sidebar .sskt-sidebar-nav .nav-link:hover {
             background-color: #E6B2C1;
             color: #8F4962;
         }
 
-        .supplier-sidebar .sskt-sidebar-nav .nav-link.active {
+        .dashboard-sidebar .sskt-sidebar-nav .nav-link.active {
             background-color: #D1889F;
             color: white;
             font-weight: 600;
         }
 
-        .supplier-main {
+        /* Dashboard Main Content */
+        .dashboard-main {
             background-color: #FFF8FA;
         }
 
-        .supplier-footer {
+        /* Dashboard Footer */
+        .dashboard-footer {
             background-color: #D1889F !important;
         }
 
-        .supplier-footer a {
+        .dashboard-footer a {
             color: white;
         }
 
-        .supplier-footer a:hover {
+        .dashboard-footer a:hover {
             color: #F3DCE4;
         }
     </style>
@@ -88,8 +90,9 @@
     }
 
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark border-bottom sskt-navbar @(isSupplierArea ? "supplier-navbar" : "")"
-             style="background-color: @(isSupplierArea ? "#D1889F" : "#D97896");">
+        <nav class="navbar navbar-expand-lg navbar-dark border-bottom sskt-navbar @(hasSidebar ? "dashboard-navbar" : "")"
+             style="background-color: @(hasSidebar ? "#D1889F" : "#D97896");">
+
             <div class="container-fluid px-4">
 
                 <a class="navbar-brand sskt-brand"
@@ -140,7 +143,7 @@
         <div class="container-fluid flex-grow-1">
             <div class="row min-vh-100">
 
-                <aside class="col-md-3 col-lg-2 sskt-sidebar @(isSupplierArea ? "supplier-sidebar" : "")">
+                <aside class="col-md-3 col-lg-2 sskt-sidebar dashboard-sidebar">
 
                     <div class="sskt-sidebar-heading mt-4 mb-4">
                         <h6>Dashboard Menu</h6>
@@ -152,13 +155,13 @@
                         {
                             <a asp-controller="CustomerDashboard"
                                asp-action="Index"
-                               class="nav-link">
+                               class="nav-link @(currentController == "CustomerDashboard" ? "active" : "")">
                                 <span>Dashboard</span>
                             </a>
 
                             <a asp-controller="Events"
                                asp-action="Index"
-                               class="nav-link">
+                               class="nav-link @(currentController == "Events" ? "active" : "")">
                                 <span>My Events</span>
                             </a>
                         }
@@ -178,7 +181,7 @@
 
                             <a asp-controller="Supplier"
                                asp-action="Partnerships"
-                               class="nav-link @(currentAction == "Partnerships" ? "active" : "")">
+                               class="nav-link @(currentAction == "Partnerships" || currentAction == "AcceptPartnership" || currentAction == "RejectPartnership" ? "active" : "")">
                                 <span>Partnership Requests</span>
                             </a>
                         }
@@ -186,25 +189,25 @@
                         {
                             <a asp-controller="Organizer"
                                asp-action="Index"
-                               class="nav-link">
+                               class="nav-link @(currentAction == "Index" ? "active" : "")">
                                 <span>Dashboard</span>
                             </a>
 
                             <a asp-controller="Organizer"
                                asp-action="Packages"
-                               class="nav-link">
+                               class="nav-link @(currentAction == "Packages" ? "active" : "")">
                                 <span>My Packages</span>
                             </a>
 
                             <a asp-controller="Organizer"
                                asp-action="Suppliers"
-                               class="nav-link">
+                               class="nav-link @(currentAction == "Suppliers" ? "active" : "")">
                                 <span>Suppliers</span>
                             </a>
 
                             <a asp-controller="Organizer"
                                asp-action="CreatePackage"
-                               class="nav-link">
+                               class="nav-link @(currentAction == "CreatePackage" ? "active" : "")">
                                 <span>Create Package</span>
                             </a>
                         }
@@ -212,7 +215,7 @@
                     </nav>
                 </aside>
 
-                <main class="col-md-9 col-lg-10 sskt-main @(isSupplierArea ? "supplier-main" : "")">
+                <main class="col-md-9 col-lg-10 sskt-main dashboard-main">
                     @RenderBody()
                 </main>
 
@@ -228,8 +231,9 @@
         </div>
     }
 
-    <footer class="sskt-footer text-white @(isSupplierArea ? "supplier-footer" : "")"
-            style="background-color: @(isSupplierArea ? "#D1889F" : "#D97896");">
+    <footer class="sskt-footer text-white @(hasSidebar ? "dashboard-footer" : "")"
+            style="background-color: @(hasSidebar ? "#D1889F" : "#D97896");">
+
         <div class="container-fluid px-4">
             <span>&copy; 2026 SSKT Events</span>
 

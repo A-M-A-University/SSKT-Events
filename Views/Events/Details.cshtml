@@ -59,11 +59,11 @@
              Model.Status != SSKT_Events.Models.EventStatus.Cancelled)
         {
             <a asp-action="Edit"
-               asp-route-id="@Model.Id"
-               class="btn btn-outline-secondary">
+            asp-route-id="@Model.Id"
+            class="btn text-white"
+            style="background-color: #D1889F; border: 1px solid #D1889F;">
                 Edit Event Details
             </a>
-
             <a asp-controller="Catalog"
                asp-action="Index"
                asp-route-eventId="@Model.Id"
@@ -71,15 +71,15 @@
                style="background-color: #D97896;">
                 Browse & Book Services
             </a>
-
             <a asp-action="Cancel"
                asp-route-id="@Model.Id"
                class="btn btn-outline-danger">
                 Cancel Event
             </a>
         }
-
-        <a asp-action="Index" class="btn btn-outline-secondary">
+        <a asp-action="Index"
+        class="btn text-white"
+        style="background-color: #D1889F; border: 1px solid #D1889F;">
             Back to Events
         </a>
     </div>

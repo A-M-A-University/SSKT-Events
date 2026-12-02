@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -110,6 +109,7 @@ public class SupplierController : Controller
         return RedirectToAction(nameof(Partnerships));
     }
 
+    
     // Bookings
     public async Task<IActionResult> Index()
     {
@@ -120,6 +120,7 @@ public class SupplierController : Controller
 
         var bookings = await _context.SupplierBookings
             .Include(b => b.Event)
+                .ThenInclude(e => e!.Customer)
             .Include(b => b.Service)
             .Include(b => b.Package)
             .Where(b => b.SupplierId == supplier.Id)
@@ -135,6 +136,7 @@ public class SupplierController : Controller
 
         return View(bookings);
     }
+
 
     // Accept booking
     [HttpPost]
